@@ -1,0 +1,821 @@
+/* Ananas Academy — 02-lesson-completion-visual-fix.css
+   Blocks (original order):
+   - lesson-completion-visual-fix
+   - manual-lesson-completion-style
+   - ananas-nextgen-ui
+   - arabic-only-interface
+   - arabic-only-visibility-final
+   - final-premium-files-ui
+   - aa-mobile-content-window-v15
+   - lesson-controls-autohide
+   - ananas-chat-grouping-v6-css
+   - aa-chat-modal-final-fixes
+   - chat-arrow-press-feedback-final
+   - chat-message-gallery-pdf-style
+   - chat-images-text-below-final
+   - chat-image-caption-unification-stage9
+   - chat-gallery-orientation-layout-final
+   - chat-lightbox-professional-ui-stage9
+   - chat-lightbox-media-browser-stage9
+   - chat-lightbox-stage9-ui-fix-v2
+*/
+/* ===== lesson-completion-visual-fix ===== */
+.lesson-card.completed {
+    border-color: rgba(46, 204, 113, .55) !important;
+    box-shadow: 0 10px 28px rgba(46, 204, 113, .13);
+}
+.lesson-card.completed .card-actions button {
+    border-color: rgba(46, 204, 113, .45);
+}
+.lesson-card.completed .lesson-meta {
+    color: #27ae60 !important;
+    font-weight: 700;
+}
+
+/* ===== manual-lesson-completion-style ===== */
+.lesson-card.lesson-ready-to-complete {
+    border-color: rgba(46,204,113,.55) !important;
+    box-shadow: 0 10px 30px rgba(46,204,113,.12);
+}
+.lesson-manual-complete-btn {
+    border: 1px solid rgba(46,204,113,.55) !important;
+    background: linear-gradient(135deg,#27ae60,#2ecc71) !important;
+    color: #fff !important;
+    font-weight: 800 !important;
+    box-shadow: 0 7px 20px rgba(46,204,113,.18);
+}
+.lesson-manual-complete-btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 25px rgba(46,204,113,.28) !important;
+}
+.lesson-completed-badge {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(46,204,113,.12);
+    color:#27ae60;
+    font-weight:800;
+    font-size:.78rem;
+}
+
+/* ===== ananas-nextgen-ui ===== */
+.edit-modal{backdrop-filter:blur(18px);background:linear-gradient(180deg,rgba(26,26,26,.97),rgba(17,17,17,.97));box-shadow:0 30px 90px rgba(0,0,0,.38);border-color:rgba(108,92,231,.22);}
+.edit-modal .btn,.edit-modal button{font-family:inherit;transition:transform .18s,box-shadow .18s,border-color .18s,background .18s;}
+.edit-modal .btn:hover,.edit-modal button:hover{transform:translateY(-1px);}
+.edit-modal input,.edit-modal textarea,.edit-modal select{min-height:44px;}
+.quiz-builder-card{background:linear-gradient(180deg,var(--bg-secondary),var(--bg-card));padding:22px;border:1px solid var(--border);border-radius:22px;margin-bottom:16px;box-shadow:0 12px 30px rgba(0,0,0,.08);}
+.quiz-builder-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.quiz-builder-head>div{display:flex;align-items:center;gap:10px;font-size:1rem;}
+.quiz-builder-index{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;background:var(--accent-gradient);color:#fff;font-weight:900;}
+.quiz-builder-remove,.quiz-remove-option{border:1px solid rgba(231,76,60,.3);background:rgba(231,76,60,.08);color:#e74c3c;border-radius:11px;cursor:pointer;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;}
+.quiz-builder-remove:hover,.quiz-remove-option:hover{background:rgba(231,76,60,.18);transform:translateY(-1px);}
+.quiz-builder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.quiz-builder-grid label,.quiz-builder-image label,.quiz-options-title{font-weight:800;margin:0 0 7px;display:block;color:var(--text-primary);}
+.quiz-builder-card input,.quiz-builder-card textarea,.quiz-builder-card select{width:100%;border:1px solid var(--border);background:var(--bg-primary);color:var(--text-primary);border-radius:14px;padding:12px 14px;font-family:inherit;outline:none;transition:border-color .18s,box-shadow .18s;}
+.quiz-builder-card textarea{min-height:92px;resize:vertical;line-height:1.8;}
+.quiz-builder-card input:focus,.quiz-builder-card textarea:focus,.quiz-builder-card select:focus{border-color:var(--accent1);box-shadow:0 0 0 3px rgba(108,92,231,.12);}
+.options-wrapper{margin-top:16px;padding:16px;border-radius:18px;background:rgba(108,92,231,.04);border:1px dashed var(--border);}
+.quiz-options-title{display:flex!important;justify-content:space-between;align-items:center;gap:10px;}
+.quiz-options-title small{color:var(--text-muted);font-weight:500;}
+.options-list{display:flex;flex-direction:column;gap:10px;}
+.quiz-option-row{display:grid;grid-template-columns:34px minmax(0,1fr) 38px;gap:9px;align-items:center;}
+.quiz-option-row .q-option{margin:0;min-height:46px;}
+.quiz-radio{display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.quiz-radio input{appearance:none;width:20px;height:20px;padding:0;border-radius:50%;border:2px solid var(--border);background:transparent;position:relative;cursor:pointer;}
+.quiz-radio input:checked{border-color:var(--accent1);box-shadow:inset 0 0 0 4px var(--bg-primary);background:var(--accent1);}
+.quiz-add-option{margin-top:12px;border:1px dashed var(--accent1);background:transparent;color:var(--accent1);padding:10px 14px;border-radius:12px;font-family:inherit;font-weight:800;cursor:pointer;}
+.quiz-add-option:hover{background:rgba(108,92,231,.08);}
+.truefalse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.correct-choice{cursor:pointer;display:flex!important;align-items:center;gap:10px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg-primary);transition:.18s;}
+.correct-choice:hover{border-color:var(--accent1);}
+.correct-choice input{width:auto!important;margin:0;}
+.quiz-builder-image{margin-top:16px;}
+.lesson-player-note{width:min(920px,100%);margin:0 0 12px;padding:11px 14px;border-radius:14px;background:rgba(108,92,231,.07);border:1px solid rgba(108,92,231,.15);color:var(--text-muted);font-size:.8rem;line-height:1.75;display:flex;gap:8px;align-items:flex-start}.lesson-player-note i{color:var(--accent1);margin-top:3px}.lesson-status-warning-text{margin-top:9px;padding-top:9px;border-top:1px solid rgba(231,76,60,.18);color:#d97706;font-size:.83rem;line-height:1.8;}
+.lesson-completion-status.lesson-warning{border-color:rgba(245,158,11,.4)!important;background:rgba(245,158,11,.07)!important;color:#d97706!important;}
+.quiz-result-screen .btn-start{background:var(--accent-gradient)!important;color:#fff!important;border:0!important;box-shadow:0 8px 22px rgba(108,92,231,.2);}
+@media(max-width:768px){
+  .quiz-builder-grid{grid-template-columns:1fr;}
+  .truefalse-grid{grid-template-columns:1fr;}
+  .quiz-option-row{grid-template-columns:30px minmax(0,1fr) 34px;}
+  #courseDetailView{position:fixed!important;top:var(--nav-height-mobile)!important;bottom:calc(var(--mobile-bottom-nav-content-height,66px) + env(safe-area-inset-bottom))!important;height:auto!important;min-height:0!important;overflow:hidden!important;padding:0!important;}
+  #courseDetailView>*,#courseDetailView .active,#courseDetailView #courseQuizzesPage,#courseDetailView #courseAssignmentsPage,#courseDetailView #courseChatPage{box-sizing:border-box!important;max-height:100%!important;min-height:0!important;}
+  #courseDetailView > #courseDashboard,#courseDetailView > #courseLessonsPage.active,#courseDetailView > #courseLessonPlayerPage.active,#courseDetailView > #courseQuizzesPage,#courseDetailView > #courseAssignmentsPage,#courseDetailView > #courseChatPage{height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;padding-bottom:22px!important;}
+  #courseDetailView #courseLessonPlayerPage{padding:12px 12px 22px!important;}
+  #courseDetailView #courseLessonPlayerPage .lesson-player-layout{min-height:100%!important;height:auto!important;}
+  #courseDetailView #courseLessonsPage{padding:14px 12px 22px!important;}
+  #courseDetailView #courseQuizzesPage,#courseDetailView #courseAssignmentsPage,#courseDetailView #courseChatPage{padding:14px 12px 22px!important;}
+  #quizOverlay{inset:var(--nav-height-mobile) 0 calc(var(--mobile-bottom-nav-content-height,66px) + env(safe-area-inset-bottom)) 0!important;height:auto!important;overflow:hidden!important;}
+  #quizOverlay .quiz-container{height:100%!important;max-height:100%!important;overflow-y:auto!important;border-radius:0!important;padding:18px 14px 28px!important;}
+}
+@media(max-width:480px){.quiz-builder-card{padding:15px;border-radius:18px}.quiz-option-row{grid-template-columns:28px minmax(0,1fr) 32px}.quiz-builder-card textarea{min-height:82px}}
+
+/* ===== arabic-only-interface ===== */
+/* المنصة عربية بالكامل: إخفاء جميع حقول ومحررات اللغة الإنجليزية من الواجهة */
+[id$="TitleEn"], [id$="TitleEnLbl"], [id$="DescEn"], [id$="DescEnLbl"],
+[id$="En"], [id$="EnLbl"], [id$="EnInput"], [id$="EnPlaceholder"],
+label[for*="En"], input[id*="En"], textarea[id*="En"] { display:none !important; }
+[dir="ltr"] { direction:rtl !important; }
+
+/* ===== arabic-only-visibility-final ===== */
+[id*="En"], [class*="language"], [id*="Language"], [id*="language"] { display:none !important; }
+
+/* ===== final-premium-files-ui ===== */
+/* واجهة إدارة الاختبارات والملفات والقفل — تصميم احترافي */
+.quiz-option-row{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 42px;gap:10px;align-items:center;padding:7px;border:1px solid var(--border);border-radius:16px;background:var(--bg-card);transition:.2s ease;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.quiz-option-row:hover{border-color:var(--accent1);transform:translateY(-1px);box-shadow:0 8px 22px rgba(108,92,231,.10)}
+.quiz-option-row.is-correct{border-color:var(--accent1);background:linear-gradient(90deg,rgba(108,92,231,.13),rgba(108,92,231,.035));box-shadow:0 8px 24px rgba(108,92,231,.13)}
+.quiz-option-row.is-correct:before{content:'الإجابة الصحيحة';position:absolute;top:-9px;right:14px;padding:3px 9px;border-radius:999px;background:var(--accent-gradient);color:#fff;font-size:.68rem;font-weight:800;pointer-events:none}
+.quiz-radio{width:44px;height:44px;border-radius:13px;background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);cursor:pointer;transition:.2s}
+.quiz-radio:hover{border-color:var(--accent1)}
+.quiz-radio input{appearance:none!important;width:22px!important;height:22px!important;border:2px solid var(--text-muted)!important;border-radius:50%!important;background:transparent!important;margin:0!important;box-shadow:none!important;position:relative}
+.quiz-radio input:checked{border-color:var(--accent1)!important;background:var(--accent1)!important;box-shadow:inset 0 0 0 5px var(--bg-card)!important}
+.quiz-option-row.is-correct .quiz-radio{background:rgba(108,92,231,.10);border-color:var(--accent1)}
+.quiz-option-row .q-option{height:46px!important;border-radius:12px!important}
+.quiz-remove-option{height:42px;border:1px solid rgba(231,76,60,.25);background:rgba(231,76,60,.06);color:#e74c3c;border-radius:12px;cursor:pointer;transition:.2s}
+.quiz-remove-option:hover{background:#e74c3c;color:#fff;transform:scale(1.04)}
+.truefalse-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.correct-choice{position:relative;cursor:pointer!important}
+.correct-choice input{position:absolute;opacity:0;pointer-events:none}
+.correct-choice span{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--bg-card);font-weight:900;transition:.2s}
+.correct-choice:hover span,.correct-choice.is-correct span{border-color:var(--accent1);background:rgba(108,92,231,.10);color:var(--accent1);box-shadow:0 8px 22px rgba(108,92,231,.12)}
+.quiz-result-screen .quiz-close-result-btn{min-width:180px!important;min-height:48px!important;padding:13px 22px!important;border-radius:14px!important;font-weight:900!important;font-family:inherit!important;background:var(--accent-gradient)!important;color:#fff!important;border:0!important;box-shadow:0 10px 28px rgba(108,92,231,.24)!important;cursor:pointer!important}
+.quiz-result-screen .quiz-close-result-btn:hover{transform:translateY(-2px);filter:saturate(1.08)}
+.quiz-result-screen .quiz-close-result-btn:active{transform:scale(.97)}
+.chat-lock-form-note{font-size:.76rem;color:var(--text-muted);margin-top:5px}
+.chat-lock-expiry{display:flex;align-items:center;gap:9px;margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-secondary);font-size:.82rem;color:var(--text-muted)}
+.chat-lock-expiry input{accent-color:var(--accent1)}
+.files-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.course-file-card{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:var(--shadow);transition:.22s ease;overflow:hidden}
+.course-file-card:hover{transform:translateY(-4px);border-color:var(--accent1);box-shadow:0 14px 34px rgba(108,92,231,.13)}
+.course-file-icon{width:58px;height:58px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:rgba(108,92,231,.10);color:var(--accent1);font-size:1.65rem;margin-bottom:13px}
+.course-file-name{font-weight:900;line-height:1.5;word-break:break-word;margin-bottom:6px}
+.course-file-meta{color:var(--text-muted);font-size:.8rem;line-height:1.7;min-height:42px}
+.course-file-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.course-file-actions button,.course-file-actions a{flex:1;min-width:105px;text-align:center;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);text-decoration:none;font:inherit;font-weight:800;cursor:pointer}
+.course-file-actions .primary{background:var(--accent-gradient);border-color:transparent;color:#fff}
+.course-files-upload-panel{padding:18px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(135deg,rgba(108,92,231,.07),var(--bg-card));margin-bottom:18px}
+.course-files-upload-grid{display:grid;grid-template-columns:minmax(0,1fr) 230px auto;gap:10px;align-items:end}
+.file-viewer-overlay{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:24px}
+.file-viewer-overlay.active{display:flex}
+.file-viewer-box{width:min(1100px,100%);height:min(88vh,900px);background:var(--bg-card);border:1px solid var(--border);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.file-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.file-viewer-content{flex:1;min-height:0;background:#111;display:flex;align-items:center;justify-content:center;overflow:auto}
+.file-viewer-content img{max-width:100%;max-height:100%;object-fit:contain}
+.file-viewer-content iframe{width:100%;height:100%;border:0;background:#fff}
+@media(max-width:760px){.quiz-option-row{grid-template-columns:42px minmax(0,1fr) 38px}.truefalse-grid{grid-template-columns:1fr}.course-files-upload-grid{grid-template-columns:1fr}.files-page-grid{grid-template-columns:1fr}.file-viewer-overlay{padding:8px}.file-viewer-box{height:94vh;border-radius:16px}}
+
+/* ===== aa-mobile-content-window-v15 ===== */
+@media (max-width:768px){
+  :root{
+    --aa-v15-top: var(--nav-height-mobile,70px);
+    --aa-v15-bottom: calc(var(--mobile-bottom-nav-content-height,66px) + env(safe-area-inset-bottom));
+    --aa-v15-content-height: calc(100dvh - var(--aa-v15-top) - var(--aa-v15-bottom));
+  }
+
+  /* الهاتف: لا يوجد scrolling على body؛ الـscroll يكون داخل نافذة المحتوى فقط. */
+  html, body{
+    width:100%!important;
+    max-width:100vw!important;
+    height:100%!important;
+    min-height:100%!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+
+  .navbar{
+    position:fixed!important;
+    top:0!important;
+    left:0!important;
+    right:0!important;
+    bottom:auto!important;
+    width:100%!important;
+    height:var(--aa-v15-top)!important;
+    min-height:var(--aa-v15-top)!important;
+    z-index:100000!important;
+    box-sizing:border-box!important;
+  }
+
+  #mobileBottomNav{
+    position:fixed!important;
+    top:auto!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    width:100%!important;
+    height:var(--aa-v15-bottom)!important;
+    min-height:var(--aa-v15-bottom)!important;
+    z-index:100001!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+
+  /* الصفحة الأساسية نفسها هي نافذة المحتوى بين الشريطين. */
+  #coursesPage{
+    position:fixed!important;
+    top:var(--aa-v15-top)!important;
+    right:0!important;
+    bottom:var(--aa-v15-bottom)!important;
+    left:0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0 0 24px!important;
+    box-sizing:border-box!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain!important;
+    scrollbar-width:auto!important;
+    scrollbar-color:rgba(108,92,231,.82) rgba(108,92,231,.10)!important;
+  }
+
+  #coursesPage::-webkit-scrollbar{
+    width:8px!important;
+  }
+  #coursesPage::-webkit-scrollbar-track{
+    background:rgba(108,92,231,.08)!important;
+  }
+  #coursesPage::-webkit-scrollbar-thumb{
+    background:rgba(108,92,231,.82)!important;
+    border-radius:999px!important;
+    border:1px solid rgba(255,255,255,.2)!important;
+  }
+
+  #coursesPage > .container{
+    width:100%!important;
+    max-width:none!important;
+    min-height:0!important;
+    padding:16px 14px 30px!important;
+    box-sizing:border-box!important;
+  }
+
+  #coursesPage .page-header{
+    margin:0 0 18px!important;
+    width:100%!important;
+  }
+
+  #coursesPage .courses-grid{
+    width:100%!important;
+    grid-template-columns:1fr!important;
+    gap:16px!important;
+    margin:0!important;
+    padding:0 0 18px!important;
+    overflow:visible!important;
+  }
+
+  #coursesPage .course-card{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+
+  /* عند فتح الدورة: نفس قاعدة النافذة الآمنة بالضبط. */
+  #courseDetailView{
+    position:fixed!important;
+    top:var(--aa-v15-top)!important;
+    right:0!important;
+    bottom:var(--aa-v15-bottom)!important;
+    left:0!important;
+    width:100vw!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+
+  #courseDetailView > .course-overview,
+  #courseDetailView > #courseDashboard,
+  #courseDetailView > #courseLessonsPage,
+  #courseDetailView > #courseLessonPlayerPage,
+  #courseDetailView > #courseQuizzesPage,
+  #courseDetailView > #courseAssignmentsPage,
+  #courseDetailView > #courseFilesPage,
+  #courseDetailView > #courseChatPage,
+  #courseDetailView > #courseLearningView,
+  #courseDetailView > #fullChatPage{
+    position:absolute!important;
+    top:0!important;
+    right:0!important;
+    bottom:0!important;
+    left:0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain!important;
+    padding:16px 12px 28px!important;
+  }
+
+  #courseDetailView > #courseDashboard{
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+  }
+
+  #courseDetailView > #courseLessonsPage,
+  #courseDetailView > #courseLessonPlayerPage,
+  #courseDetailView > #courseQuizzesPage,
+  #courseDetailView > #courseAssignmentsPage,
+  #courseDetailView > #courseFilesPage,
+  #courseDetailView > #courseChatPage{
+    scrollbar-width:auto!important;
+    scrollbar-color:rgba(108,92,231,.82) rgba(108,92,231,.10)!important;
+  }
+
+  #courseDetailView > #courseLessonsPage::-webkit-scrollbar,
+  #courseDetailView > #courseLessonPlayerPage::-webkit-scrollbar,
+  #courseDetailView > #courseQuizzesPage::-webkit-scrollbar,
+  #courseDetailView > #courseAssignmentsPage::-webkit-scrollbar,
+  #courseDetailView > #courseFilesPage::-webkit-scrollbar,
+  #courseDetailView > #courseChatPage::-webkit-scrollbar{
+    width:8px!important;
+  }
+
+  /* صفحات العرض المنفصلة داخل المحتوى لا تتجاوز حد النافذة. */
+  #courseAssignmentDetailPage,
+  #quizOverlay,
+  #userProfilePage,
+  #ananasCanonicalProfilePage,
+  #ananasV10ProfilePage,
+  #aaRebuiltProfilePage{
+    position:fixed!important;
+    top:var(--aa-v15-top)!important;
+    right:0!important;
+    bottom:var(--aa-v15-bottom)!important;
+    left:0!important;
+    width:auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain!important;
+  }
+
+  #courseAssignmentDetailPage{padding:14px 12px 28px!important;}
+  #quizOverlay{padding:0!important;}
+  #quizOverlay .quiz-container{
+    width:100%!important;
+    max-width:none!important;
+    min-height:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    border-radius:0!important;
+    box-sizing:border-box!important;
+    overflow-y:visible!important;
+    padding:18px 14px 30px!important;
+  }
+
+  #userProfilePage,
+  #ananasCanonicalProfilePage,
+  #ananasV10ProfilePage,
+  #aaRebuiltProfilePage{
+    padding:14px 12px 28px!important;
+  }
+
+  /* منع أي نافذة محتوى عامة من أخذ مساحة خلف الشريط السفلي. */
+  .edit-modal,
+  .auth-popup,
+  .custom-alert-modal,
+  .gallery-viewer,
+  .platform-image-viewer,
+  .file-viewer-overlay,
+  .ananas-modal-overlay{
+    box-sizing:border-box!important;
+  }
+
+  /* النوافذ التي يمكن أن تصبح أطول من الشاشة: الحاوية الخارجية ثابتة بين الشريطين،
+     والبطاقة نفسها هي التي تُمرَّر. */
+  .edit-modal,
+  .auth-popup{
+    top:calc(var(--aa-v15-top) + (var(--aa-v15-content-height) / 2))!important;
+    max-height:calc(var(--aa-v15-content-height) - 20px)!important;
+    overflow-y:auto!important;
+  }
+
+  .custom-alert-modal,
+  .gallery-viewer,
+  .platform-image-viewer,
+  .file-viewer-overlay,
+  .ananas-modal-overlay{
+    top:var(--aa-v15-top)!important;
+    right:0!important;
+    bottom:var(--aa-v15-bottom)!important;
+    left:0!important;
+    width:auto!important;
+    height:auto!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+
+  /* لا تسمح للـfooter بأن يسبب تمددًا خلف الشريط السفلي؛ يبقى داخل scroll الخاص بالدورات. */
+
+  /* النص العربي يلتف بين الكلمات بشكل طبيعي بدون تقطيع الكلمات. */
+  body, body *{
+    word-break:normal!important;
+    overflow-wrap:break-word!important;
+    hyphens:none!important;
+  }
+
+  .course-card h3,.course-card p,.course-card .course-meta,
+  .page-header h2,.page-title h2,.profile-name,.profile-email,
+  .full-page-card,.assignment-work-card,.chat-msg,.profile-list-item,
+  button,.btn,.auth-btn,.dashboard-btn span{
+    white-space:normal!important;
+  }
+
+  /* حقل/أزرار التنقل لا تغطي بطاقات الدورات أثناء التمرير. */
+  .mobile-bottom-nav,
+  .navbar{
+    pointer-events:auto!important;
+  }
+}
+
+/* ===== lesson-controls-autohide ===== */
+/* Lesson player: YouTube-like controls that hide after inactivity. */
+#lessonVideoWrapper .lesson-platform-controls{
+    opacity:1;
+    pointer-events:auto;
+    transition:opacity .28s ease;
+}
+#lessonVideoWrapper.lesson-controls-hidden .lesson-platform-controls{
+    opacity:0 !important;
+    pointer-events:none !important;
+}
+#lessonVideoWrapper.lesson-controls-hidden .lesson-video-center-play,
+#lessonVideoWrapper.lesson-controls-hidden .lesson-player-brand,
+#lessonVideoWrapper .lesson-video-center-play{
+    width:58px!important;height:58px!important;
+    background:rgba(108,92,231,.36)!important;
+    box-shadow:0 12px 34px rgba(0,0,0,.24)!important;
+    opacity:0;
+    transition:opacity .22s ease,transform .22s ease,background .22s ease!important;
+    backdrop-filter:blur(5px);
+    -webkit-backdrop-filter:blur(5px);
+}
+#lessonVideoWrapper .lesson-video-center-play:hover{background:rgba(108,92,231,.46)!important;}
+#lessonVideoWrapper .lesson-video-center-play{width:58px!important;height:58px!important;background:rgba(108,92,231,.34)!important;}
+@media (hover:hover) and (pointer:fine){
+  #lessonVideoWrapper .lesson-video-center-play{opacity:0!important;pointer-events:none!important;transform:translate(-50%,-50%) scale(.96)!important;}
+}
+
+.lesson-seek-feedback{
+    position:absolute;top:50%;left:50%;z-index:19;display:flex;align-items:center;gap:9px;
+    padding:9px 14px;border-radius:999px;background:rgba(6,8,14,.34);
+    border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    color:#fff;font-weight:900;font-size:.92rem;white-space:nowrap;pointer-events:none;
+    opacity:0;transform:translate(-50%,-50%) scale(.92);
+    transition:opacity .18s ease,transform .18s ease;
+}
+.lesson-seek-feedback.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+#lessonVideoWrapper.lesson-seek-feedback-active .lesson-video-center-play{opacity:0!important;pointer-events:none!important;transform:translate(-50%,-50%) scale(.94)!important;}
+.lesson-seek-feedback[data-direction="back"]{background:rgba(15,18,28,.30);}
+.lesson-seek-feedback i{font-size:.92rem;}
+@media(max-width:768px){
+  .lesson-seek-feedback{font-size:.82rem;padding:8px 12px;gap:7px;background:rgba(6,8,14,.28);}
+}
+
+#lessonVideoWrapper.lesson-controls-hidden .lesson-video-center-play,
+#lessonVideoWrapper.lesson-controls-hidden .lesson-player-brand,
+#lessonVideoWrapper.lesson-controls-hidden .lesson-resume-indicator{
+    opacity:0 !important;
+    pointer-events:none !important;
+}
+.lesson-desktop-play-btn{display:inline-flex!important;}
+@media (pointer:coarse),(hover:none){
+    #lessonVideoWrapper.lesson-touch-controls-visible .lesson-video-center-play{
+        opacity:1!important;pointer-events:auto!important;
+        transform:translate(-50%,-50%) scale(1)!important;
+    }
+    .lesson-desktop-play-btn{display:none!important;}
+}
+@media (hover:hover) and (pointer:fine){
+    .lesson-desktop-play-btn{display:inline-flex!important;}
+    #lessonVideoWrapper .controls-row{position:relative;min-height:38px;padding:0 48px 0 112px;align-items:center;}
+    #lessonVideoWrapper .controls-left{position:absolute;left:112px;bottom:0;}
+    #lessonVideoWrapper .controls-right{position:absolute;left:0;bottom:0;}
+    #lessonVideoWrapper .controls-timer{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;}
+    #lessonVideoWrapper #lessonDesktopPlayBtn{position:absolute;right:0;bottom:0;z-index:5;}
+}
+
+
+#lessonVideoWrapper.lesson-controls-hidden .lesson-resume-indicator{
+    opacity:0 !important;
+    pointer-events:none !important;
+}
+@media (pointer:coarse),(hover:none){
+}
+#lessonVideoWrapper.lesson-controls-hidden .lesson-platform-controls{
+    opacity:0 !important;
+    pointer-events:none !important;
+}
+
+/* ===== ananas-chat-grouping-v6-css ===== */
+.chat-msg{padding:5px 9px!important;margin-bottom:3px!important;border-radius:10px!important;}
+.chat-msg .msg-header{display:flex;align-items:center;width:100%;margin:0 0 2px!important;min-height:18px;}
+.chat-profile-name{display:inline-block;font-weight:800;font-size:.82rem;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25!important;cursor:pointer;}
+.chat-profile-name-trigger{max-width:100%;pointer-events:auto;}
+.chat-profile-avatar-outside{position:absolute;top:5px;inset-inline-start:-34px;width:28px;height:28px;flex:0 0 28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--accent-gradient);color:#fff;font-size:.70rem;font-weight:900;cursor:pointer;z-index:2;}
+.chat-profile-avatar-outside img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;margin:0!important;border-radius:50%!important;}
+.chat-msg.received{margin-inline-start:34px!important;}
+.chat-msg.sent{margin-inline-start:0!important;}
+.chat-msg .t{font-size:.92rem!important;line-height:1.4!important;margin:0!important;}
+.chat-msg .msg-time{font-size:.68rem!important;opacity:.62;margin-top:2px!important;line-height:1.15!important;align-self:flex-end;}
+.chat-msg .msg-actions{margin-top:2px!important;}
+.chat-msg.chat-msg-grouped{margin-top:-2px!important;}
+.chat-msg.chat-msg-grouped .msg-time{margin-top:1px!important;}
+.assignment-v2-submitter{cursor:pointer!important;}
+.assignment-v2-submitter .assignment-submitter-avatar{width:32px;height:32px;flex-basis:32px;}
+@media(max-width:768px){
+  .chat-msg{max-width:90%!important;padding:5px 8px!important;}
+  .chat-profile-avatar-outside{width:26px;height:26px;inset-inline-start:-31px;}
+  .chat-msg.received{margin-inline-start:31px!important;}
+}
+
+/* ===== aa-chat-modal-final-fixes ===== */
+/* Chat-only modal backdrop: blur without recoloring the page beneath it. */
+body.aa-chat-fullscreen-open.aa-v9-modal-locked::before{
+    content:"";position:fixed;inset:0;z-index:4999;pointer-events:none;
+    background:transparent;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+/* Confirmation/alert cards are already centered by their flex wrapper; animate only scale/opacity. */
+#customConfirmModal .custom-alert-box,
+#customAlertModal .custom-alert-box,
+#xpDeletionChoiceModal .custom-alert-box{
+    animation:aaChatCenteredModalIn .24s cubic-bezier(.2,.8,.2,1)!important;
+    transform:none;
+}
+@keyframes aaChatCenteredModalIn{
+    from{opacity:0;transform:scale(.965)!important;}
+    to{opacity:1;transform:scale(1)!important;}
+}
+/* Keep chat edit/lock dialogs scrollable but remove the visible scrollbar. */
+#chatEditMessageModal,#chatLockModal{
+    scrollbar-width:none;
+}
+#chatEditMessageModal::-webkit-scrollbar,#chatLockModal::-webkit-scrollbar{
+    width:0!important;height:0!important;display:none!important;
+}
+/* A reply preview is intentionally one compact line. Newline-based multi-line messages get an explicit ellipsis. */
+#courseChatPage .reply-block .rt{
+    display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ===== chat-arrow-press-feedback-final ===== */
+/* Keep image-preview arrows spatially fixed; press feedback only scales inward around center. */
+#aaChatImagePreviewModal .aa-chat-preview-nav{
+  transform:translateY(-50%) translateZ(0) scale(1)!important;
+  transform-origin:center center!important;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),background .16s ease,color .16s ease,box-shadow .16s ease,opacity .16s ease!important;
+  will-change:transform,background,box-shadow,opacity;
+}
+#aaChatImagePreviewModal .aa-chat-preview-nav:hover{
+  transform:translateY(-50%) translateZ(0) scale(1)!important;
+}
+#aaChatImagePreviewModal .aa-chat-preview-nav:active{
+  transform:translateY(-50%) translateZ(0) scale(.93)!important;
+  background:color-mix(in srgb,var(--accent1) 72%,#000 28%)!important;
+  box-shadow:0 7px 16px rgba(0,0,0,.16)!important;
+  opacity:.96!important;
+  transition-duration:.11s!important;
+}
+
+/* ===== chat-message-gallery-pdf-style ===== */
+/* Chat image layout matched to the supplied reference: compact, clear, and count-aware. */
+#courseChatPage .chat-msg .message-gallery{
+    width:min(300px,76vw)!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:118px!important;
+    gap:3px!important;
+    margin-top:7px!important;
+    overflow:hidden!important;
+    border-radius:12px!important;
+}
+#courseChatPage .chat-msg .message-gallery .chat-media-item{
+    position:relative!important;
+    min-width:0!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+}
+#courseChatPage .chat-msg .message-gallery .chat-media-frame{
+    position:relative!important;
+    width:100%!important;
+    height:100%!important;
+    overflow:hidden!important;
+    background:var(--bg-secondary)!important;
+}
+#courseChatPage .chat-msg .message-gallery .chat-media-frame img{
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    display:block!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+    object-fit:cover!important;
+    cursor:zoom-in!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-count="1"]{
+    grid-template-columns:1fr!important;
+    grid-auto-rows:164px!important;
+    border-radius:12px!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-count="2"]{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:122px!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-count="3"] .chat-media-item:first-child{
+    grid-column:1 / -1!important;
+    grid-row:1!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-count="3"] .chat-media-item:nth-child(2),
+#courseChatPage .chat-msg .message-gallery[data-image-count="3"] .chat-media-item:nth-child(3){
+    grid-row:2!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-count="4"],
+#courseChatPage .chat-msg .message-gallery[data-image-count="4"]{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:118px!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-count]:not([data-image-count="1"]):not([data-image-count="2"]):not([data-image-count="3"]):not([data-image-count="4"]){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:118px!important;
+}
+#courseChatPage .chat-msg .chat-media-more{
+    position:absolute!important;
+    inset:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    background:rgba(6,8,14,.46)!important;
+    color:#fff!important;
+    font-size:1.9rem!important;
+    font-weight:900!important;
+    text-shadow:0 2px 10px rgba(0,0,0,.28)!important;
+    pointer-events:none!important;
+}
+#courseChatPage .chat-msg .chat-image-caption{
+    grid-column:1 / -1!important;
+    padding:7px 8px 2px!important;
+    color:var(--text-primary)!important;
+    font-size:.8rem!important;
+    line-height:1.45!important;
+    overflow:hidden!important;
+    display:-webkit-box!important;
+    -webkit-line-clamp:2!important;
+    -webkit-box-orient:vertical!important;
+}
+@media(max-width:768px){
+    #courseChatPage .chat-msg .message-gallery{width:min(272px,78vw)!important;}
+    #courseChatPage .chat-msg .message-gallery[data-image-count="1"]{grid-auto-rows:150px!important;}
+    #courseChatPage .chat-msg .message-gallery[data-image-count="2"]{grid-auto-rows:108px!important;}
+    #courseChatPage .chat-msg .message-gallery[data-image-count="4"],
+    #courseChatPage .chat-msg .message-gallery[data-image-count]:not([data-image-count="1"]):not([data-image-count="2"]):not([data-image-count="3"]):not([data-image-count="4"]){grid-auto-rows:104px!important;}
+}
+
+/* ===== chat-images-text-below-final ===== */
+#courseChatPage .chat-msg .message-gallery{order:1!important;}
+#courseChatPage .chat-msg .t{order:2!important;margin-top:6px!important;}
+#courseChatPage .chat-msg .msg-time{order:3!important;}
+#courseChatPage .chat-msg .msg-header{order:0!important;}
+#courseChatPage .chat-msg .reply-block{order:0!important;}
+
+/* ===== chat-image-caption-unification-stage9 ===== */
+/* Captions are siblings of the image grid so fixed gallery ratios cannot clip them. */
+#courseChatPage .chat-msg .chat-image-caption{order:2!important;width:min(300px,76vw)!important;margin-top:6px!important;padding:0 8px!important;color:var(--text-primary)!important;font-size:.8rem!important;line-height:1.45!important;overflow-wrap:anywhere!important;}
+#courseChatPage .chat-msg.sent .chat-image-caption{color:#fff!important;}
+@media(max-width:768px){#courseChatPage .chat-msg .chat-image-caption{width:min(272px,78vw)!important;}}
+
+/* ===== chat-gallery-orientation-layout-final ===== */
+/* Orientation-aware layout for 1–3 images only. 4+ stays exactly on the existing grid. */
+#courseChatPage .chat-msg .message-gallery[data-image-layout^="single-"]{
+  display:block!important;
+  aspect-ratio:var(--chat-gallery-ratio,1)!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout^="single-"] .chat-media-item{
+  width:100%!important;height:100%!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout^="single-"] .chat-media-frame{
+  width:100%!important;height:100%!important;aspect-ratio:var(--chat-gallery-ratio,1)!important;
+}
+
+#courseChatPage .chat-msg .message-gallery[data-image-layout="two-portrait"]{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:1fr!important;
+  aspect-ratio:3/2!important;
+  grid-auto-rows:auto!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout="two-landscape"]{
+  grid-template-columns:1fr!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  aspect-ratio:2/3!important;
+  grid-auto-rows:auto!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout="two-mixed"]{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:1fr!important;
+  aspect-ratio:3/2!important;
+  grid-auto-rows:auto!important;
+}
+
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-portrait"]{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  aspect-ratio:3/2!important;
+  grid-auto-rows:auto!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-portrait"] .chat-media-item:first-child{
+  grid-column:1!important;grid-row:1 / span 2!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-portrait"] .chat-media-item:nth-child(2),
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-portrait"] .chat-media-item:nth-child(3){
+  grid-column:2!important;
+}
+
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-landscape"]{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  aspect-ratio:8/9!important;
+  grid-auto-rows:auto!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-landscape"] .chat-media-item:first-child{
+  grid-column:1 / -1!important;grid-row:1!important;
+}
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-landscape"] .chat-media-item:nth-child(2),
+#courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-landscape"] .chat-media-item:nth-child(3){
+  grid-row:2!important;
+}
+
+@media(max-width:768px){
+  #courseChatPage .chat-msg .message-gallery[data-image-layout^="single-"]{max-width:272px!important;}
+  #courseChatPage .chat-msg .message-gallery[data-image-layout="two-portrait"]{aspect-ratio:3/2!important;}
+  #courseChatPage .chat-msg .message-gallery[data-image-layout="two-landscape"]{aspect-ratio:2/3!important;}
+  #courseChatPage .chat-msg .message-gallery[data-image-layout="two-mixed"]{aspect-ratio:3/2!important;}
+  #courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-portrait"]{aspect-ratio:3/2!important;}
+  #courseChatPage .chat-msg .message-gallery[data-image-layout="three-first-landscape"]{aspect-ratio:8/9!important;}
+}
+
+/* ===== chat-lightbox-professional-ui-stage9 ===== */
+/* Stage 9 — final presentation layer only. Logic remains untouched. */
+#chatImageLightbox{
+    display:flex!important;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    background:
+        radial-gradient(circle at 50% 42%, color-mix(in srgb,var(--accent1) 10%,transparent), transparent 34%),
+        color-mix(in srgb,var(--bg-primary) 91%,#000 9%)!important;
+    backdrop-filter:blur(22px) saturate(1.12)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(1.12)!important;
+    transition:opacity .24s ease,visibility 0s linear .24s;
+}
+#chatImageLightbox.active{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transition:opacity .24s ease,visibility 0s linear 0s;
+}
+#chatImageLightbox::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+        linear-gradient(180deg,rgba(0,0,0,.24),transparent 18%,transparent 82%,rgba(0,0,0,.28)),
+        radial-gradient(circle at 50% 50%,transparent 35%,rgba(0,0,0,.18) 100%);
+    opacity:.9;
+}
+#chatImageLightbox .chat-image-lightbox-content{
+    isolation:isolate;
+    background:
+        radial-gradient(circle at 50% 44%,rgba(108,92,231,.12),transparent 34%),
+        linear-gradient(180deg,
+            color-mix(in srgb,var(--bg-primary) 94%,#000 6%),
+            color-mix(in srgb,var(--bg-primary) 98%,#000 2%))!important;
+}
+#chatImageLightbox .chat-image-lightbox-stage{
+    z-index:1;
+}

@@ -1,0 +1,29 @@
+/* Ananas Academy — 03-isolated-chat-lightbox-profile-over-v4.css
+   Blocks (original order):
+   - chat-lightbox-profile-over-v4
+*/
+/* ===== chat-lightbox-profile-over-v4 ===== */
+body.aa-chat-profile-over-lightbox #chatImageLightbox{z-index:2147483645!important;}
+to{opacity:1;transform:none}}
+#chatImageLightbox.is-opening .chat-image-lightbox-topbar,
+#chatImageLightbox.is-opening .chat-image-lightbox-nav,
+#chatImageLightbox.is-opening .chat-image-lightbox-counter,
+#chatImageLightbox.is-opening .chat-image-lightbox-caption,
+#chatImageLightbox.is-opening .chat-image-lightbox-thumbs-bar,
+#chatImageLightbox.is-opening .chat-image-lightbox-tool,
+#chatImageLightbox.is-opening .chat-image-lightbox-close{
+    animation:aaChatLightboxChromeIn .24s cubic-bezier(.18,.86,.24,1) both;
+}
+#chatImageLightbox.is-opening .chat-image-lightbox-topbar{animation-delay:.035s;}
+#chatImageLightbox.is-opening .chat-image-lightbox-counter{animation-delay:.045s;}
+#chatImageLightbox.is-opening .chat-image-lightbox-nav{animation-delay:.055s;}
+#chatImageLightbox.is-opening .chat-image-lightbox-caption{animation-delay:.085s;}
+#chatImageLightbox.is-opening .chat-image-lightbox-thumbs-bar{animation-delay:.105s;}
+#chatImageLightbox.is-opening .chat-image-lightbox-tool,
+#chatImageLightbox.is-opening .chat-image-lightbox-close{animation-delay:.065s;}
+@keyframes aaChatLightboxChromeIn{
+    from{opacity:0;transform:translate3d(0,10px,0) scale(.96);}
+    to{opacity:1;transform:translate3d(0,0,0) scale(1);}
+}
+#chatImageLightbox.is-opening .chat-image-lightbox-nav.prev{transform:translateY(-50%) scale(.96);}
+#chatImageLightbox.is-opening .chat-image-lightbox-nav.next{transform:translateY(-50%) scale(.96);}
