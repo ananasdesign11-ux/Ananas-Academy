@@ -1,0 +1,1 @@
+window.__ananasAuthPageV2Disabled=true;

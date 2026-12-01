@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ananas Academy | أناناس أكاديمي</title>
+    <meta name="description" content="أناناس أكاديمي — منصة تعليمية لدورات التصميم: حصص فيديو، اختبارات، واجبات، ملفات ودردشة لكل دورة.">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta property="og:title" content="Ananas Academy | أناناس أكاديمي">
+    <meta property="og:description" content="منصة تعليمية لدورات التصميم: حصص فيديو، اختبارات، واجبات، ملفات ودردشة لكل دورة.">
+    <meta property="og:image" content="https://i.postimg.cc/q7Frnj7k/image.png">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/q7Frnj7k/image.png">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Firebase & Cloudinary -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <!-- ===== Platform video APIs ===== -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="https://player.vimeo.com/api/player.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap">
+<link rel="stylesheet" href="css/01-base-p1.css?v=20261127">
+<link rel="stylesheet" href="css/01-base-p2.css?v=20261127">
+<link rel="stylesheet" href="css/01-base-p3.css?v=20261127">
+<link rel="stylesheet" href="css/02-lesson-completion-visual-fix-p1.css?v=20261127">
+<link rel="stylesheet" href="css/02-lesson-completion-visual-fix-p2.css?v=20261127">
+<link rel="stylesheet" href="css/03-isolated-chat-lightbox-profile-over-v4.css?v=20261127">
+<link rel="stylesheet" href="css/04-chat-caption-reply-final-v1-p1.css?v=20261127">
+<link rel="stylesheet" href="css/04-chat-caption-reply-final-v1-p2.css?v=20261127">
+<link rel="stylesheet" href="css/05-aa-code-manager-v12-style-p1.css?v=20261127">
+<link rel="stylesheet" href="css/05-aa-code-manager-v12-style-p2.css?v=20261127">
+<link rel="stylesheet" href="css/06-chat-input-emoji-stage20-final-p1.css?v=20261127">
+<link rel="stylesheet" href="css/06-chat-input-emoji-stage20-final-p2.css?v=20261127">
+<link rel="stylesheet" href="css/07-aa-chat-stage14-self-and-background-css-p1.css?v=20261127">
+<link rel="stylesheet" href="css/07-aa-chat-stage14-self-and-background-css-p2.css?v=20261127">
+<link rel="stylesheet" href="css/08-aa-final-viewer-mobile-toolbar-fix.css?v=20261127">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- CHAT ARROW PRESS FEEDBACK FINAL -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="aa-mobile-global-image-longpress-protection" src="js/01-aa-mobile-global-image-longpress-protection.js?v=20261127"></script>
+
+
+
+
+
+</head>
+<body class="light-mode">
+    
+
+    <!-- ===== PLATFORM IMAGE VIEWER ===== -->
+    <div id="platformImageViewer" class="platform-image-viewer" aria-hidden="true">
+        <button class="platform-image-close" onclick="closePlatformImageViewer()" aria-label="إغلاق">&times;</button>
+        <img id="platformImageViewerImg" src="" alt="عرض الصورة">
+        <div id="platformImageViewerCaption" class="platform-image-caption"></div>
+    </div>
+
+    <div id="platformGalleryViewer" class="gallery-viewer" aria-hidden="true">
+        <button class="gallery-viewer-close" onclick="closePlatformGalleryViewer()" aria-label="إغلاق">&times;</button>
+        <div id="platformGalleryViewerContent" class="gallery-viewer-content"></div>
+    </div>
+
+    <div id="chatImageLightbox" aria-hidden="true">
+        <div class="chat-image-lightbox-content"></div>
+    </div>
+
+    <!-- ===== Loading Screen ===== -->
+    <div id="loadingScreen">
+        <img id="loadingLogo" src="https://i.postimg.cc/WbmsKG5y/image.png" alt="Ananas Academy">
+        <div class="loader-spinner"></div>
+        <p id="loadingText">جاري تحميل المنصة...</p>
+    </div>
+
+    <!-- ===== Custom Alert & Confirm Modals ===== -->
+    <div class="custom-alert-modal" id="customAlertModal">
+        <div class="custom-alert-box">
+            <button class="close-lightbox" onclick="document.getElementById('customAlertModal').classList.remove('active')">&times;</button>
+            <h4 id="customAlertTitle">تنبيه</h4>
+            <p id="customAlertMessage">الرسالة هنا</p>
+            <div class="buttons">
+                <button class="btn btn-primary" id="customAlertOkBtn">موافق</button>
+            </div>
+        </div>
+    </div>
+    <div class="custom-alert-modal" id="customConfirmModal">
+        <div class="custom-alert-box">
+            <button class="close-lightbox" onclick="document.getElementById('customConfirmModal').classList.remove('active')">&times;</button>
+            <h4 id="customConfirmTitle">تأكيد</h4>
+            <div id="customConfirmAccountCardV12" aria-live="polite">
+                <div class="account-avatar" id="customConfirmAccountAvatarV12"><i class="fas fa-user"></i></div>
+                <div class="account-copy">
+                    <strong id="customConfirmAccountNameV12">مستخدم</strong>
+                    <small class="email" id="customConfirmAccountEmailV12">—</small>
+                </div>
+            </div>
+            <p id="customConfirmMessage">هل أنت متأكد؟</p>
+            <div class="buttons">
+                <button class="btn btn-secondary" id="customConfirmNoBtn">إلغاء</button>
+                <button class="btn btn-danger" id="customConfirmYesBtn">نعم</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#coursesPage" class="logo" id="siteLogoHomeLink" aria-label="العودة إلى الرئيسية">
+                <img class="logo-img" id="siteLogo" src="https://i.postimg.cc/q7Frnj7k/image.png" alt="Ananas Academy">
+                <span class="logo-text" id="logoText"></span>
+            </a>
+            <div class="nav-actions-top">
+                <a href="#coursesPage" class="nav-btn active" id="coursesNavBtn" aria-label="الدورات" title="الدورات"><i class="fas fa-graduation-cap"></i></a>
+                <button class="nav-btn" id="themeToggle" type="button" aria-label="تبديل المظهر" title="تبديل المظهر"><i class="fas fa-sun"></i></button>
+                <button class="auth-btn" id="authToggleBtn"><i class="fas fa-user"></i> <span id="authLabel"></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== COURSES PAGE ===== -->
+    <div id="coursesPage">
+        <div class="container" style="padding-bottom: 40px;">
+            <div class="page-header" id="coursesListPageHeader">
+                <h2 id="coursesPageTitle"></h2>
+                <div class="admin-controls admin-only" id="courseAdminControls">
+                    <button class="btn" id="editCourseTextsBtn">✏️ تعديل نصوص الدورات</button>
+                    <button class="btn" id="addCourseBtn" style="background: var(--accent-gradient); color: #fff; border: none; padding: 10px 20px; border-radius: var(--btn-radius);"><i class="fas fa-plus" style="margin-inline-end: 5px;"></i> إضافة دورة جديدة</button>
+                </div>
+            </div>
+            
+            <div class="courses-grid" id="coursesGridContainer"></div>
+            
+            <!-- ===== COURSE DETAIL VIEW (Combined: Overview + Split View) ===== -->
+            <div class="course-details-view" id="courseDetailView">
+                <div class="course-details-header">
+                    <div>
+                        <h2 id="courseDetailTitle"></h2>
+                        <span id="courseDetailSubtitle"></span>
+                    </div>
+                    <button id="backToCoursesBtn" class="btn btn-outline" style="padding: 8px 20px; border-radius: var(--btn-radius); border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer;"><i class="fas fa-arrow-left"></i> <span id="backToCoursesText"></span></button>
+                </div>
+                
+                <!-- Overview Section (Shown on entry) -->
+                <div class="course-overview" id="courseOverviewContainer">
+                    <div class="overview-hero">
+                        <img id="overviewImg" src="https://i.postimg.cc/q7Frnj7k/image.png" alt="" style="background:var(--bg-secondary);">
+                        <h2 id="overviewTitle"></h2>
+                        <p id="overviewDesc"></p>
+                        <div class="overview-stats">
+                            <div class="stat-item"><span class="num" id="ovLessons">0</span><span class="lbl" id="cLessonsLbl"></span></div>
+                            <div class="stat-item"><span class="num" id="ovHours">0</span><span class="lbl" id="cHoursLbl"></span></div>
+                            <div class="stat-item"><span class="num" id="ovQuizzes">0</span><span class="lbl" id="cQuizzesLbl"></span></div>
+                        </div>
+                        <button class="btn-start-course" id="startLearningBtn">بدء التعلم الآن</button>
+                        <!-- Codes Management Button in Overview (Styled properly) -->
+                        <div class="admin-codes-btn">
+                            <button class="btn-icon admin-only" id="manageCodesBtn" title="إدارة الأكواد"><i class="fas fa-key" style="margin-inline-end:5px;"></i> إدارة الأكواد</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== NEW: COURSE DASHBOARD (4 MAIN BUTTONS) ===== -->
+                <div id="courseDashboard">
+                    <div class="dashboard-grid">
+                        <button class="dashboard-btn" onclick="switchCoursePage('overview')">
+                            <i class="fas fa-info-circle"></i>
+                            <span>نبذة الدورة</span>
+                        </button>
+                        <button class="dashboard-btn" onclick="switchCoursePage('learning')">
+                            <i class="fas fa-book-open"></i>
+                            <span>الحصص</span>
+                        </button>
+                        <button class="dashboard-btn" onclick="switchCoursePage('quizzes')">
+                            <i class="fas fa-question-circle"></i>
+                            <span>الاختبارات</span>
+                        </button>
+                        <button class="dashboard-btn" onclick="switchCoursePage('assignments')">
+                            <i class="fas fa-paint-brush"></i>
+                            <span>الواجبات</span>
+                        </button>
+                        <button class="dashboard-btn" onclick="switchCoursePage('files')">
+                            <i class="fas fa-folder-open"></i>
+                            <span>ملفات الدورة</span>
+                        </button>
+                        <button class="dashboard-btn" onclick="switchCoursePage('chat')">
+                            <i class="fas fa-comments"></i>
+                            <span>الدردشة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ===== FULL LESSONS PAGE ===== -->
+                <div id="courseLessonsPage">
+                    <div class="page-title">
+                        <div>
+                            <h2>الحصص الدراسية</h2>
+                            <p id="lessonsPageSubtitle" style="color:var(--text-muted); margin-top:6px;">اختر الحصة التي تريد مشاهدتها</p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <div class="admin-controls admin-only">
+                                <button class="btn" id="fullPageAddLessonBtn" style="background:var(--accent-gradient); color:#fff; border:none; padding:8px 16px; border-radius:var(--btn-radius);"><i class="fas fa-plus"></i> حصة جديدة</button>
+                            </div>
+                            <button class="btn btn-outline course-page-back-btn" id="backToCourseDashboardFromLessonsBtn" style="padding:8px 16px; border-radius:var(--btn-radius); border:1px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer;"><i class="fas fa-arrow-right"></i> العودة</button>
+                        </div>
+                    </div>
+                    <div id="lessonsCardsContainer" class="lessons-cards-grid">
+                        <p style="color:var(--text-muted); text-align:center; grid-column:1/-1; padding:40px;">جاري تحميل الحصص...</p>
+                    </div>
+                </div>
+
+                <!-- ===== FULL LESSON PLAYER PAGE ===== -->
+                <div id="courseLessonPlayerPage">
+                    <div class="lesson-player-layout">
+                        <main class="lesson-player-main">
+                            <div class="lesson-player-topbar">
+                                <button class="btn btn-outline lesson-player-back-icon" id="backToLessonsBtn" aria-label="العودة إلى الحصص" title="العودة إلى الحصص" style="padding:0; border-radius:50%; border:1px solid var(--border); background:rgba(255,255,255,.92); color:var(--text-muted); cursor:pointer;">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            </div>
+
+                            <div class="video-player-wrapper lesson-video-sticky" id="lessonVideoWrapper" tabindex="0" aria-label="مشغل الحصة">
+                                <div id="lessonYtPlayerContainer" class="yt-player-container"></div>
+                                <div class="lesson-player-brand"><i class="fas fa-play-circle"></i><span>مشغل أناناس</span></div>
+                                <div class="lesson-resume-indicator" id="lessonResumeIndicator"></div>
+                                <div class="custom-video-controls lesson-platform-controls" id="lessonCustomControls">
+                                    <div class="progress-bar-wrap" id="lessonProgressBarWrap" role="slider" aria-label="شريط تقدم الفيديو" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="progress-bar-fill" id="lessonProgressBarFill"></div>
+                                        <div class="progress-bar-thumb" id="lessonProgressBarThumb"></div>
+                                        <div class="lesson-seek-preview" id="lessonSeekPreview" aria-hidden="true">
+                                            <video id="lessonSeekPreviewVideo" muted playsinline preload="auto"></video>
+                                            <span class="lesson-seek-preview-time" id="lessonSeekPreviewTime">00:00</span>
+                                        </div>
+                                    </div>
+                                    <div class="controls-row">
+                                        <div class="controls-left">
+                                            <button class="controls-btn" id="lessonSeekBackBtn" title="رجوع 10 ثوانٍ"><i class="fas fa-rotate-left"></i><span class="seek-label">10</span></button>
+                                            <button class="controls-btn" id="lessonSeekForwardBtn" title="تقديم 10 ثوانٍ"><i class="fas fa-rotate-right"></i><span class="seek-label">10</span></button>
+                                            <button class="controls-btn" id="lessonMuteBtn" title="كتم الصوت"><i class="fas fa-volume-up"></i></button>
+                                            <div class="lesson-volume-wrap"><i class="fas fa-volume-down"></i><input id="lessonVolumeSlider" class="lesson-volume-slider" type="range" min="0" max="100" value="100" aria-label="مستوى الصوت"><i class="fas fa-volume-up"></i></div>
+                                        </div>
+                                        <div class="controls-timer" id="lessonTimerDisplay">00:00 / 00:00</div>
+                                        <div class="controls-right">
+                                            <button class="controls-btn lesson-desktop-play-btn" id="lessonDesktopPlayBtn" title="تشغيل/إيقاف الفيديو" aria-label="تشغيل الفيديو"><i class="fas fa-play"></i></button>
+                                            <button class="controls-btn" id="lessonSpeedBtn" title="سرعة التشغيل">1x <i class="fas fa-caret-down"></i></button>
+                                            <div class="settings-dropdown" id="lessonSpeedDropdown"></div>
+                                            <button class="controls-btn fs-btn" id="lessonFullscreenBtn" title="ملء الشاشة"><i class="fas fa-expand"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="lesson-video-center-play" id="lessonCenterPlayBtn" role="button" aria-label="تشغيل الفيديو" tabindex="0">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                                <div class="lesson-seek-feedback" id="lessonSeekFeedback" aria-live="polite" aria-atomic="true">
+                                    <i class="fas fa-forward" data-seek-icon></i>
+                                    <span data-seek-text>+10 ثوانٍ</span>
+                                </div>
+                            </div>
+
+                            <div id="lessonPlayerTitleBlock" style="padding:0 0 8px;">
+                                <h2 id="lessonPlayerTitle" style="font-size:1.5rem; margin:0 0 4px; line-height:1.45;"></h2>
+                                <span id="lessonPlayerMeta" style="color:var(--text-muted); font-size:.9rem;"></span>
+                            </div>
+
+                            <div id="lessonCompletionStatus" class="lesson-completion-status" style="display:none;"></div><div class="lesson-player-note"><i class="fas fa-circle-info"></i><span>أكمل الحصة حتى 100% للحصول على نقاط الخبرة.</span></div>
+                            <div id="lessonRelatedActions" class="lesson-related-actions"></div>
+                            <input type="file" id="lessonFilesUploadInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" multiple style="display:none">
+                        </main>
+
+                        <aside class="lesson-player-sidebar">
+                            <div class="lesson-sidebar-header">
+                                <strong>حصص الدورة</strong>
+                                <span id="lessonSidebarCount"></span>
+                            </div>
+                            <div id="lessonPlayerList" class="lesson-player-list"></div>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- ===== FULL QUIZZES PAGE ===== -->
+                <div id="courseQuizzesPage">
+                    <div class="page-title">
+                        <h2>الاختبارات المتاحة</h2>
+                        <div class="full-page-actions">
+                            <div class="admin-controls admin-only">
+                                <button class="btn" id="fullPageAddQuizBtn" style="background: var(--accent-gradient); color: #fff; border: none; padding: 8px 16px; border-radius: var(--btn-radius);"><i class="fas fa-plus"></i> اختبار جديد</button>
+                            </div>
+                            <button class="full-page-back-btn" onclick="switchCoursePage('dashboard')"><i class="fas fa-arrow-right"></i> العودة</button>
+                        </div>
+                    </div>
+                    <div id="fullPageQuizzesContainer">
+                        <p style="color:var(--text-muted);">جاري تحميل الاختبارات...</p>
+                    </div>
+                </div>
+
+                <!-- ===== FULL ASSIGNMENTS PAGE ===== -->
+                <div id="courseAssignmentsPage">
+                    <div class="page-title">
+                        <h2>الواجبات والتصاميم</h2>
+                        <div class="full-page-actions">
+                            <div class="admin-controls admin-only">
+                                <button class="btn" id="fullPageAddAssignmentBtn" style="background: var(--accent-gradient); color: #fff; border: none; padding: 8px 16px; border-radius: var(--btn-radius);"><i class="fas fa-plus"></i> واجب جديد</button>
+                            </div>
+                            <button class="full-page-back-btn" onclick="switchCoursePage('dashboard')"><i class="fas fa-arrow-right"></i> العودة</button>
+                        </div>
+                    </div>
+                    <div id="fullPageAssignmentsContainer">
+                        <p style="color:var(--text-muted);">جاري تحميل الواجبات...</p>
+                    </div>
+                </div>
+
+                <!-- ===== ASSIGNMENT DETAIL PAGE ===== -->
+                <div id="courseAssignmentDetailPage" class="assignment-detail-page">
+                    <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:15px;margin-bottom:15px;">
+                        <div><h2 id="assignmentDetailTitle" style="color:var(--accent1);margin:0;"></h2><p id="assignmentDetailDesc" style="color:var(--text-muted);margin-top:6px;"></p></div>
+                        <button class="full-page-back-btn" onclick="closeAssignmentDetail()"><i class="fas fa-arrow-right"></i> العودة</button>
+                    </div>
+                    <div id="assignmentDetailContent"></div>
+                </div>
+
+                <!-- ===== FULL FILES PAGE — V13 ===== -->
+                <section id="courseFilesPage" class="aa-files-page-v13" aria-label="مكتبة ملفات الدورة" hidden>
+                    <div class="aa-files-page-inner">
+                        <header class="aa-files-header">
+                            <div class="aa-files-heading">
+                                <div class="aa-files-heading-icon"><i class="fas fa-folder-tree" aria-hidden="true"></i></div>
+                                <div>
+                                    <div class="aa-files-eyebrow">مكتبة الدورة</div>
+                                    <h2>الملفات والموارد</h2>
+                                    <p>ابحث، صفِّ، واعرض ملفات الدورة من مكان واحد.</p>
+                                </div>
+                            </div>
+                            <div class="aa-files-header-actions">
+                                <button type="button" class="full-page-back-btn aa-files-back-btn" id="aaFilesBackBtn">
+                                    <i class="fas fa-arrow-right" aria-hidden="true"></i><span>العودة</span>
+                                </button>
+                                <button type="button" class="aa-files-primary-btn admin-only" id="aaFilesUploadBtn">
+                                    <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i><span>رفع ملف</span>
+                                </button>
+                            </div>
+                        </header>
+
+                        <section class="aa-files-stats" aria-label="إحصاءات الملفات">
+                            <div class="aa-files-stat"><span class="aa-files-stat-icon"><i class="fas fa-layer-group"></i></span><div><b id="aaFilesTotal">0</b><small>إجمالي الملفات</small></div></div>
+                            <div class="aa-files-stat"><span class="aa-files-stat-icon"><i class="fas fa-file-pdf"></i></span><div><b id="aaFilesPdf">0</b><small>ملفات PDF</small></div></div>
+                            <div class="aa-files-stat"><span class="aa-files-stat-icon"><i class="fas fa-image"></i></span><div><b id="aaFilesImages">0</b><small>الصور</small></div></div>
+                            <div class="aa-files-stat"><span class="aa-files-stat-icon"><i class="fas fa-link"></i></span><div><b id="aaFilesLinked">0</b><small>مرتبطة بحصص</small></div></div>
+                        </section>
+
+                        <section class="aa-files-toolbar" aria-label="فلترة الملفات">
+                            <label class="aa-files-search">
+                                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                <input id="aaFilesSearch" type="search" placeholder="ابحث باسم الملف أو اسم الحصة..." autocomplete="off">
+                                <button type="button" id="aaFilesSearchClear" aria-label="مسح البحث" hidden><i class="fas fa-xmark"></i></button>
+                            </label>
+                            <div class="aa-files-filters">
+                                <label class="aa-files-filter-field"><span>النوع</span><select id="aaFilesTypeFilter"><option value="all">كل الأنواع</option><option value="pdf">PDF</option><option value="image">صور</option><option value="word">Word</option><option value="excel">Excel</option><option value="powerpoint">PowerPoint</option><option value="archive">ملفات مضغوطة</option><option value="other">أخرى</option></select></label>
+                                <label class="aa-files-filter-field"><span>الحصة</span><select id="aaFilesLessonFilter"><option value="all">كل الحصص</option><option value="">ملفات عامة فقط</option></select></label>
+                                <label class="aa-files-filter-field"><span>الترتيب</span><select id="aaFilesSort"><option value="newest">الأحدث أولًا</option><option value="oldest">الأقدم أولًا</option><option value="name">الاسم</option><option value="size">الحجم</option></select></label>
+                            </div>
+                        </section>
+
+                        <div class="aa-files-result-row">
+                            <div id="aaFilesResultCount">0 ملف</div>
+                            <button type="button" class="aa-files-clear-filters" id="aaFilesClearFilters"><i class="fas fa-rotate-left"></i> إعادة ضبط الفلاتر</button>
+                        </div>
+                        <div id="courseFilesPageGrid" class="aa-files-grid" aria-live="polite"></div>
+                    </div>
+                </section>
+
+                <!-- ===== CHAT PAGE — REBUILT FROM SCRATCH ===== -->
+                <div id="courseChatPage" aria-label="دردشة الدورة">
+                    <div class="chat-rebuilt-shell">
+                        <header class="chat-topbar" id="chatTopbar">
+                            <button id="chatBackBtn" class="chat-topbar-btn chat-back-btn" type="button" aria-label="العودة">
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                            <div class="chat-topbar-title" aria-hidden="true"></div>
+                            <div id="chatAdminRoot" class="chat-admin-root"></div>
+                        </header>
+
+                        <div id="chatLockBannerPage" class="chat-lock-banner"></div>
+                        <div id="aaChatPinnedBar" aria-live="polite" aria-hidden="true"></div>
+
+                        <main id="chatPageMessagesList" class="chat-messages-rebuilt" aria-live="polite"></main>
+
+                        <button id="chatScrollBottomBtn" class="chat-scroll-bottom" type="button" aria-label="الانتقال إلى أحدث الرسائل" aria-hidden="true">
+                            <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                            <span id="chatUnreadCount" class="chat-unread-count" hidden>0</span>
+                        </button>
+
+                        <section class="chat-composer-shell" aria-label="إرسال رسالة">
+                            <div id="chatReplyIndicatorPage" class="reply-indicator-enhanced">
+                                <div class="reply-indicator-copy">
+                                    <strong id="chatReplyNamePage"></strong>
+                                    <div id="chatReplyTextPage"></div>
+                                </div>
+                                <button class="close-reply" type="button" onclick="cancelReply()" aria-label="إلغاء الرد">&times;</button>
+                            </div>
+
+                            <div class="chat-image-preview" id="chatImagePreviewPage"></div>
+
+                            <div class="chat-input-group" id="chatComposerControls">
+                                <button id="chatEmojiBtnPage" class="btn-upload chat-composer-btn" type="button" aria-label="اختيار رمز تعبيري">
+                                    <i class="far fa-smile" aria-hidden="true"></i>
+                                </button>
+                                <button id="chatImageBtnPage" class="btn-upload chat-composer-btn" type="button" aria-label="إرفاق صورة">
+                                    <i class="fas fa-image" aria-hidden="true"></i>
+                                </button>
+                                <input type="file" id="fullChatPageFileInput" accept="image/*" multiple>
+                                <div class="chat-input-wrap">
+                                    <textarea id="fullChatPageInput" rows="1" placeholder="اكتب رسالتك هنا..." aria-label="نص الرسالة"></textarea>
+                                </div>
+                                <button id="fullChatPageSendBtn" class="chat-send-btn" type="button" aria-label="إرسال">
+                                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- ===== ORIGINAL LEARNING SPLIT VIEW ===== -->
+                <div class="course-split-body" id="courseLearningView">
+                    <!-- MAIN CONTENT AREA (VIDEO + ACTIVE QUIZ) -->
+                    <div class="course-main-area" id="courseMainArea">
+                        <!-- ===== CUSTOM VIDEO PLAYER ===== -->
+                        <div class="video-player-wrapper" id="videoPlayerWrapper">
+                            <div id="ytPlayerContainer" class="yt-player-container"></div>
+                            
+                            <!-- Skip Ad Button -->
+                            <button class="skip-ad-btn" id="skipAdBtn">تخطي الإعلان</button>
+
+                            <div class="custom-video-controls" id="customControls">
+                                <div class="progress-bar-wrap" id="progressBarWrap">
+                                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                                </div>
+                                <div class="controls-row">
+                                    <div class="controls-left">
+                                        <button class="controls-btn" id="playPauseBtn"><i class="fas fa-play"></i></button>
+                                        <button class="controls-btn" id="muteBtn"><i class="fas fa-volume-up"></i></button>
+                                    </div>
+                                    <div class="controls-timer" id="timerDisplay">00:00 / 00:00</div>
+                                    <div class="controls-right">
+                                        <button class="controls-btn speed-btn" id="speedBtn">1x <i class="fas fa-caret-down"></i></button>
+                                        <div class="settings-dropdown" id="speedDropdown"></div>
+                                        
+                                        <button class="controls-btn quality-btn" id="qualityBtn">Auto <i class="fas fa-caret-down"></i></button>
+                                        <div class="settings-dropdown" id="qualityDropdown"></div>
+                                        
+                                        <button class="controls-btn fs-btn" id="fullscreenBtn"><i class="fas fa-expand"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Lesson Quiz & Buttons Area -->
+                        <div class="lesson-quizzes-area" id="activeLessonQuizzes"></div>
+                    </div>
+
+                    <!-- SIDEBAR AREA (TABS + LISTS) -->
+                    <div class="course-sidebar" id="courseSidebar">
+                        <div class="sidebar-tabs">
+                            <button class="tab-btn active" data-target="panel-lessons"><i class="fas fa-list"></i> الحصص</button>
+                            <button class="tab-btn" data-target="panel-quizzes"><i class="fas fa-question-circle"></i> الاختبارات</button>
+                            <button class="tab-btn" data-target="panel-assignments"><i class="fas fa-upload"></i> الواجبات</button>
+                            <button class="tab-btn" data-target="panel-chat"><i class="fas fa-comments"></i> الدردشة</button>
+                        </div>
+                        
+                        <div class="sidebar-content">
+                            <!-- Panel: Lessons -->
+                            <div class="sidebar-panel active" id="panel-lessons">
+                                <div class="admin-controls admin-only" style="margin-bottom: 15px; justify-content: flex-start; gap: 5px;">
+                                    <button class="btn" id="addLessonBtn" style="background: var(--bg-secondary); padding: 6px 16px; border-radius: var(--btn-radius); border: 1px solid var(--border);"><i class="fas fa-plus"></i> حصة</button>
+                                </div>
+                                <div id="lessonsListContainer"></div>
+                            </div>
+                            <!-- Panel: Quizzes -->
+                            <div class="sidebar-panel" id="panel-quizzes">
+                                <div class="admin-controls admin-only" style="margin-bottom: 15px; justify-content: flex-start; gap: 5px;">
+                                    <button class="btn" id="addQuizBtn" style="background: var(--bg-secondary); padding: 6px 16px; border-radius: var(--btn-radius); border: 1px solid var(--border);"><i class="fas fa-plus"></i> اختبار</button>
+                                </div>
+                                <div id="quizzesListContainer"></div>
+                            </div>
+                            <!-- Panel: Assignments -->
+                            <div class="sidebar-panel" id="panel-assignments">
+                                <div class="admin-controls admin-only" style="margin-bottom: 15px; justify-content: flex-start; gap: 5px;">
+                                    <button class="btn" id="addAssignmentBtn" style="background: var(--bg-secondary); padding: 6px 16px; border-radius: var(--btn-radius); border: 1px solid var(--border);"><i class="fas fa-plus"></i> واجب</button>
+                                </div>
+                                <div id="assignmentsListContainer">
+                                    <p style="color:var(--text-muted);">مكان رفع صور الأعمال والواجبات المطلوبة...</p>
+                                </div>
+                            </div>
+                            <!-- Panel: Chat -->
+                            <div class="sidebar-panel" id="panel-chat">
+                                <!-- Chat panel triggers full screen chat -->
+                                <div class="chat-messages-area" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <p style="color:var(--text-muted); margin-bottom: 20px;">لفتح الدردشة في شاشة كاملة، اضغط على الزر أدناه.</p>
+                                    <button id="openFullChatBtn" class="cta-btn" style="padding: 10px 30px; background: var(--accent-gradient); border:none; border-radius:var(--btn-radius); color:#fff; font-weight:700; cursor:pointer;">فتح صفحة الدردشة</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Toggle Sidebar Button -->
+                    <button class="toggle-sidebar-btn" id="toggleSidebarBtn"><i class="fas fa-chevron-left"></i></button>
+                </div>
+
+                <!-- Full Chat Page (Active instead of Split View) -->
+                <div id="fullChatPage">
+                    <div class="chat-header">
+                        <div>
+                            <h4 id="fullChatTitle" style="font-weight:700;"></h4>
+                            <span id="fullChatSub" style="font-size:0.8rem; color:var(--text-muted);">دردشة الدورة</span>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button id="clearChatBtn" class="admin-only btn" style="background:#e74c3c; color:#fff; border:none; border-radius:var(--btn-radius); padding:4px 12px; font-size:0.8rem; cursor:pointer;">حذف الكل</button>
+                            <button id="closeFullChatBtn" style="cursor:pointer; background:none; border:none; color:var(--text-muted); font-weight:600;">عودة &larr;</button>
+                        </div>
+                    </div>
+                    <div class="chat-messages-list" id="fullChatMessagesList">
+                        <!-- Chat messages will be injected here with 'sent' or 'received' classes -->
+                    </div>
+                    
+                    <!-- Reply Indicator (Hidden by default) -->
+                    <div class="reply-indicator" id="replyIndicator">
+                        <div class="ri-text">الرد على: <strong id="replyToName">أحمد</strong> <span id="replyToText">مرحباً بكم</span></div>
+                        <button class="ri-close" onclick="cancelReply()"><i class="fas fa-times"></i></button>
+                    </div>
+
+                    <div class="chat-input-group">
+                        <button class="btn-upload"><i class="fas fa-image"></i><input type="file" id="fullChatFileInput" accept="image/*"></button>
+                        <input type="text" id="fullChatInput" placeholder="">
+                        <button id="fullSendChatBtn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== User Profile Modal ===== -->
+    <div class="custom-alert-modal" id="userProfileModal">
+        <div class="custom-alert-box" style="max-width:520px;text-align:right;">
+            <button class="close-lightbox" id="closeUserProfileBtn" style="float:left;">&times;</button>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+                <div style="width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-gradient);color:#fff;font-size:1.5rem;"><i class="fas fa-user"></i></div>
+                <div><h3 id="userProfileTitle" style="margin:0;">بيانات الحساب</h3><p id="userProfileSubtitle" style="margin:4px 0 0;color:var(--text-muted);">معلومات حسابك</p></div>
+            </div>
+            <div id="userProfileFields" style="display:grid;gap:10px;"></div>
+            <button id="userProfileLogoutBtn" class="btn btn-danger" style="width:100%;margin-top:20px;">تسجيل الخروج</button>
+        </div>
+    </div>
+
+    <!-- ===== Full Authentication Page ===== -->
+    <div class="auth-popup" id="authPopup" aria-hidden="true" aria-label="واجهة الحساب">
+        <div class="aa-auth-shell">
+            <div class="aa-auth-brand-panel">
+                <div class="aa-auth-brand-glow aa-auth-brand-glow-one"></div>
+                <div class="aa-auth-brand-glow aa-auth-brand-glow-two"></div>
+                <div class="aa-auth-brand-top">
+                    <img class="aa-auth-logo" src="https://i.postimg.cc/q7Frnj7k/image.png" alt="أناناس أكاديمي">
+                    <span class="aa-auth-brand-badge"><i class="fas fa-sparkles"></i> أناناس أكاديمي</span>
+                </div>
+                <div class="aa-auth-brand-copy">
+                    <span id="aaAuthBrandKicker" class="aa-auth-kicker">تعلم • أنجز • تطور</span>
+                    <h1><span>بوابتك إلى التعلم</span><strong>تبدأ من هنا.</strong></h1>
+                    <p id="aaAuthBrandDescriptionLogin" class="aa-auth-brand-description aa-auth-brand-description-login">سجّل دخولك إلى حسابك لمتابعة دوراتك وإنجازاتك وتقدمك التعليمي من مكان واحد.</p>
+                    <p id="aaAuthBrandDescriptionSignup" class="aa-auth-brand-description aa-auth-brand-description-signup">أنشئ حسابك الجديد وأكمل بياناتك الأساسية، ثم ابدأ رحلتك التعليمية بثقة.</p>
+                </div>
+                <div class="aa-auth-brand-features">
+                    <div><i class="fas fa-graduation-cap"></i><span>دورات تعليمية منظمة</span></div>
+                    <div><i class="fas fa-chart-line"></i><span>تتبع واضح لتقدمك</span></div>
+                    <div><i class="fas fa-trophy"></i><span>إنجازات ونقاط خبرة</span></div>
+                </div>
+                <div class="aa-auth-brand-footer">© 2026 أناناس أكاديمي</div>
+            </div>
+
+            <div class="aa-auth-main-panel">
+                <button id="authCloseBtn" class="aa-auth-close" type="button" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
+
+                <!-- Login -->
+                <section id="authLoginPanel" class="aa-auth-view active">
+                    <div class="aa-auth-head">
+                        <span class="aa-auth-eyebrow">أهلًا بعودتك</span>
+                        <h2>تسجيل الدخول</h2>
+                        <p>ادخل إلى حسابك وتابع رحلتك التعليمية من حيث توقفت.</p>
+                    </div>
+
+                    <button class="google-btn aa-google-main" id="googleSignInBtn" type="button">
+                        <span class="aa-google-icon"><i class="fab fa-google"></i></span>
+                        <span class="aa-google-copy"><strong>تسجيل الدخول بحساب Google</strong><small>دخول سريع وآمن بحسابك</small></span>
+                        <i class="fas fa-arrow-left aa-google-arrow"></i>
+                    </button>
+
+                    <div class="aa-auth-divider"><span>أو استخدم بريدك الإلكتروني</span></div>
+
+                    <div class="modal-form aa-auth-form">
+                        <label for="emailInput">البريد الإلكتروني</label>
+                        <div class="aa-input-wrap"><i class="fas fa-envelope"></i><input type="email" id="emailInput" name="ananas-login-email" placeholder="example@email.com" autocomplete="off" inputmode="email"></div>
+                        <label for="passInput">كلمة المرور</label>
+                        <div class="aa-input-wrap"><i class="fas fa-lock"></i><input type="password" id="passInput" name="ananas-login-password" placeholder="أدخل كلمة المرور" autocomplete="new-password"></div>
+                        <button class="btn aa-primary-auth-btn" id="emailSignInBtn" type="button"><span>تسجيل الدخول</span><i class="fas fa-arrow-left"></i></button>
+                    </div>
+
+                    <p id="authStatus" class="aa-auth-status" aria-live="polite"></p>
+
+                    <div class="aa-auth-create-link-wrap">
+                        <span>ليس لديك حساب بعد؟</span>
+                        <button id="openSignupBtn" type="button" class="aa-auth-create-link">أنشئ حسابك الآن</button>
+                    </div>
+                </section>
+
+                <!-- Signup -->
+                <section id="authSignupPanel" class="aa-auth-view" aria-hidden="true">
+                    <div class="aa-signup-progress-head">
+                        <div>
+                            <span class="aa-auth-eyebrow">إنشاء حساب جديد</span>
+                            <h2>خطوتان بسيطتان ونبدأ ✨</h2>
+                            <p id="aaSignupProgressText">الخطوة 1 من 2</p>
+                        </div>
+                        <span id="aaSignupProgressPercent" class="aa-signup-percent">50%</span>
+                    </div>
+                    <div class="aa-signup-progress-track"><span id="aaSignupProgressFill" style="width:50%"></span></div>
+                    <div class="aa-signup-step-labels">
+                        <span class="active"><b>1</b><em>الحساب</em></span>
+                        <span><b>2</b><em>بياناتك</em></span>
+                    </div>
+
+                    <div id="authStep1" class="aa-signup-step active">
+                        <div class="aa-step-card-head"><div class="aa-step-icon"><i class="fas fa-user-plus"></i></div><div><h3>اختر طريقة إنشاء حسابك</h3><p>ابدأ بحساب Google بسرعة، أو استخدم بريدك الإلكتروني.</p></div></div>
+                        <button class="google-btn aa-google-main aa-google-signup" id="googleSignupBtn" type="button">
+                            <span class="aa-google-icon"><i class="fab fa-google"></i></span>
+                            <span class="aa-google-copy"><strong>إنشاء حساب باستخدام Google</strong><small>لن نعتبر الحساب مكتملًا قبل إضافة بياناتك الأساسية.</small></span>
+                            <i class="fas fa-arrow-left aa-google-arrow"></i>
+                        </button>
+                        <div class="aa-auth-divider"><span>أو أنشئه بالبريد الإلكتروني</span></div>
+                        <div class="modal-form aa-auth-form">
+                            <label for="signupEmailInput">البريد الإلكتروني</label>
+                            <div class="aa-input-wrap"><i class="fas fa-envelope"></i><input type="email" id="signupEmailInput" name="ananas-signup-email" placeholder="example@email.com" autocomplete="off"></div>
+                            <label for="signupPassInput">كلمة المرور</label>
+                            <div class="aa-input-wrap"><i class="fas fa-lock"></i><input type="password" id="signupPassInput" name="ananas-signup-password" placeholder="6 أحرف أو أكثر" autocomplete="off"></div>
+                            <div class="aa-password-note"><i class="fas fa-circle-info"></i><span>لن يتم إنشاء حساب المنصة حتى تكمل الاسم والجنس وتحفظ بياناتك.</span></div>
+                            <button class="btn aa-primary-auth-btn" id="signupNextBtn" type="button"><span>التالي: بياناتي</span><i class="fas fa-arrow-left"></i></button>
+                        </div>
+                    </div>
+
+                    <div id="authStep2" class="aa-signup-step" aria-hidden="true">
+                        <div class="aa-step-card-head"><div class="aa-step-icon"><i class="fas fa-user"></i></div><div><h3>خلّنا نتعرف عليك</h3><p>بعض التفاصيل البسيطة لتخصيص حسابك.</p></div></div>
+
+                        <div class="aa-profile-photo-row">
+                            <div id="profilePhotoPreview" class="aa-profile-photo-preview"><i class="fas fa-user"></i></div>
+                            <div class="aa-profile-photo-copy"><strong>صورتك الشخصية</strong><span>اختيارية — يمكنك إضافتها الآن أو لاحقًا.</span><label class="aa-upload-photo-btn" for="profilePhotoInput"><i class="fas fa-camera"></i> إضافة صورة</label><input id="profilePhotoInput" type="file" accept="image/*" hidden></div>
+                        </div>
+
+                        <div class="modal-form aa-auth-form">
+                            <label for="profileName">الاسم <span>*</span></label>
+                            <div class="aa-input-wrap"><i class="fas fa-user-tag"></i><input type="text" id="profileName" placeholder="اكتب اسمك كما تحب أن يظهر" autocomplete="name"></div>
+                            <label for="profileGender">الجنس <span>*</span></label>
+                            <div class="aa-input-wrap"><i class="fas fa-venus-mars"></i><select id="profileGender"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+                            <label for="profilePhone">رقم واتساب <small>(اختياري)</small></label>
+                            <div class="aa-phone-row">
+  <div class="aa-country-wrap" id="aaCountryPicker">
+    <i class="fas fa-globe" aria-hidden="true"></i>
+    <input type="hidden" id="countryCode" value="+966">
+    <button type="button" class="aa-country-trigger" id="aaCountryTrigger" aria-haspopup="dialog" aria-expanded="false" aria-label="اختيار مفتاح الدولة">
+      <span class="aa-country-selected-flag" id="aaCountrySelectedFlag">🇸🇦</span>
+      <span class="aa-country-selected-code" id="aaCountrySelectedCode">+966</span>
+      <i class="fas fa-chevron-down aa-country-trigger-chevron" aria-hidden="true"></i>
+    </button>
+    <div class="aa-country-menu" id="aaCountryMenu" role="dialog" aria-label="اختيار الدولة" aria-hidden="true">
+      <div class="aa-country-search-wrap">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="search" id="aaCountrySearch" placeholder="ابحث باسم الدولة أو المفتاح..." autocomplete="off" inputmode="search">
+      </div>
+      <div class="aa-country-list" id="aaCountryList" role="listbox" aria-label="الدول"></div>
+      <div class="aa-country-empty" id="aaCountryEmpty" hidden>لا توجد نتائج مطابقة.</div>
+    </div>
+  </div>
+  <div class="aa-input-wrap aa-phone-input"><i class="fab fa-whatsapp"></i><input type="tel" id="profilePhone" placeholder="05xxxxxxxx" inputmode="tel" autocomplete="tel"></div>
+</div>
+                            <button class="btn aa-primary-auth-btn" id="saveProfileBtn" type="button"><span>حفظ وإنشاء الحساب</span><i class="fas fa-arrow-left"></i></button>
+                        </div>
+                    </div>
+
+                    <p id="aaSignupStatus" class="aa-auth-status" aria-live="polite"></p>
+
+                    <div id="aaSignupSuccessPanel" class="aa-signup-success" aria-hidden="true">
+                        <div class="aa-success-orbit"><div class="aa-success-check"><i class="fas fa-check"></i></div></div>
+                        <span class="aa-auth-eyebrow">تم إنشاء الحساب بنجاح</span>
+                        <h3>مرحبًا بك في<br><strong>أناناس أكاديمي! 🌟</strong></h3>
+                        <p>حسابك أصبح جاهزًا الآن. نتمنى لك رحلة تعليمية ممتعة ومليئة بالإنجاز.</p>
+                        <button id="aaSuccessContinueBtn" type="button" class="btn aa-primary-auth-btn"><span>ابدأ رحلتك التعليمية</span><i class="fas fa-arrow-left"></i></button>
+                    </div>
+
+                    <div class="aa-auth-back-login"><button id="backToLoginBtn" type="button"><i class="fas fa-arrow-right"></i> العودة لتسجيل الدخول</button></div>
+                </section>
+            </div>
+        </div>
+    </div>
+    <!-- ===== NEW MODAL FOR ENROLL CODE ===== -->
+    <div class="edit-modal" id="enrollCodeModal">
+        <button onclick="document.getElementById('enrollCodeModal').classList.remove('active')" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="enrollCodeTitle">أدخل كود الاشتراك</h3>
+        <div style="display:flex; flex-direction:column; gap:15px;">
+            <p id="enrollCodeDesc" style="color:var(--text-muted);">الرجاء إدخال الكود المخصص للوصول إلى محتوى هذه الدورة.</p>
+            <input type="text" id="enrollCodeInput" placeholder="اكتب الكود هنا..." style="width:100%; padding:12px; border-radius:var(--radius); border:1px solid var(--border); background:var(--bg-secondary); color:var(--text-primary); font-family:inherit; text-align:center; font-size:1.2rem; letter-spacing:2px;">
+            <label id="enrollCodeTermsAgreement" style="display:none;align-items:center;gap:7px;line-height:1.5;cursor:pointer;padding:7px 9px;border:1px solid var(--border);border-radius:10px;background:var(--bg-secondary);font-size:.85rem;">
+                <input type="checkbox" id="enrollCodeTermsAgree" style="margin:0;flex:0 0 auto;width:16px;height:16px;">
+                <span>أوافق على جميع <a href="#" id="enrollCodeTermsLink" style="color:#8b5cf6;font-weight:800;text-decoration:underline;">الشروط والأحكام</a></span>
+            </label>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button onclick="document.getElementById('enrollCodeModal').classList.remove('active')" style="padding:8px 20px; border-radius:var(--btn-radius); border:1px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer; font-family:inherit;">إلغاء</button>
+                <button id="enrollCodeSubmitBtn" style="padding:8px 20px; border-radius:var(--btn-radius); border:none; background:var(--accent-gradient); color:#fff; cursor:pointer; font-family:inherit; font-weight:700;">تأكيد الكود</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== NEW MODAL FOR ASSIGNMENTS ===== -->
+    <div class="edit-modal" id="addAssignmentModal">
+        <button onclick="document.getElementById('addAssignmentModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="addAssignmentModalTitle">إضافة واجب جديد</h3>
+        <div>
+            <label id="addAssignmentTitleArLbl"></label><input type="text" id="addAssignmentTitleAr">
+            <label id="addAssignmentTitleEnLbl"></label><input type="text" id="addAssignmentTitleEn">
+            <label id="addAssignmentDescArLbl"></label><textarea id="addAssignmentDescAr" rows="3"></textarea>
+            <label id="addAssignmentDescEnLbl"></label><textarea id="addAssignmentDescEn" rows="3"></textarea>
+            <label id="addAssignmentXPLbl" style="margin-top:10px; display:block;">نقاط الخبرة عند الموافقة</label>
+            <input type="number" id="addAssignmentXP" value="50">
+            <label id="addAssignmentLessonLbl" style="margin-top:10px; display:block;">ربط الواجب بحصة (اختياري)</label>
+            <select id="addAssignmentLessonId"><option value="">بدون حصة</option></select>
+            <button onclick="saveAssignment()" style="width:100%; padding:12px; margin-top:15px; background:var(--accent-gradient); color:#fff; border:none; border-radius:var(--btn-radius); font-weight:700; cursor:pointer;" id="saveAssignmentBtn"></button>
+        </div>
+    </div>
+
+    <!-- ===== NEW MODAL FOR QUIZ (Advanced Question Manager) ===== -->
+    <div class="edit-modal" id="addQuizModal">
+        <button onclick="document.getElementById('addQuizModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="addQuizModalTitle">إنشاء اختبار متقدم</h3>
+        <div>
+            <label id="addQuizTitleArLbl"></label><input type="text" id="addQuizTitleAr" placeholder="مثل: اختبار التصميم النهائي">
+            <label id="addQuizTitleEnLbl"></label><input type="text" id="addQuizTitleEn" placeholder="E.g. Final Design Quiz">
+            
+            <label id="addQuizLessonLbl" style="margin-top:10px; display:block;">ربط الاختبار بحصة (اختياري)</label>
+            <select id="addQuizLessonId"><option value="">بدون حصة</option></select>
+            
+            <hr>
+            <div id="questionsContainer">
+                <!-- Questions will be injected here -->
+            </div>
+            <div class="admin-controls admin-only" style="margin-top: 15px; justify-content: flex-start;">
+                <button type="button" class="btn" id="addQuestionBtn" style="background: var(--bg-card); border: 1px dashed var(--border); padding: 10px 20px; border-radius: var(--btn-radius);"><i class="fas fa-plus-circle"></i> إضافة سؤال جديد</button>
+            </div>
+            <button onclick="saveQuiz()" style="width:100%; padding:12px; margin-top:20px; background:var(--accent-gradient); color:#fff; border:none; border-radius:var(--btn-radius); font-weight:700; cursor:pointer;" id="saveQuizBtn"></button>
+        </div>
+    </div>
+
+    <!-- ===== ASSIGNMENT WORK EDIT MODAL ===== -->
+    <div class="edit-modal" id="assignmentWorkEditModal">
+        <button onclick="closeAssignmentWorkEditor()" style="position:static;float:left;font-size:1.5rem;background:none;border:none;color:var(--text-muted);cursor:pointer;">&times;</button>
+        <h3>تعديل العمل</h3>
+        <p style="color:var(--text-muted);margin-bottom:10px;">يمكنك حذف الصور أو تغيير ترتيبها أو إضافة صور جديدة.</p>
+        <div id="assignmentWorkEditImages" class="work-edit-images"></div>
+        <input type="file" id="assignmentWorkEditInput" accept="image/*" multiple style="display:none">
+        <button type="button" class="assignment-upload-btn" onclick="document.getElementById('assignmentWorkEditInput').click()"><i class="fas fa-plus"></i> إضافة صور</button>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+            <button type="button" class="btn" onclick="closeAssignmentWorkEditor()" style="flex:1;background:var(--bg-secondary);border:1px solid var(--border);">إلغاء</button>
+            <button type="button" class="btn" onclick="saveAssignmentWorkEdit()" style="flex:1;background:var(--accent-gradient);color:#fff;border:0;">حفظ التعديل</button>
+        </div>
+    </div>
+
+    <!-- ===== CUSTOM CHAT LOCK MODAL ===== -->
+    <div class="edit-modal chat-lock-modal" id="chatLockModal">
+        <button onclick="closeChatLockModal()" style="position:static;float:left;font-size:1.5rem;background:none;border:none;color:var(--text-muted);cursor:pointer;">&times;</button>
+        <h3>إعدادات قفل الدردشة</h3>
+        <div class="chat-lock-form-grid">
+            <div><label>بداية القفل</label><input type="datetime-local" id="chatLockStartInput"><div class="chat-lock-form-note">بتوقيت المملكة العربية السعودية</div></div>
+            <div><label>نهاية القفل</label><input type="datetime-local" id="chatLockEndInput"><label class="chat-lock-expiry"><input type="checkbox" id="chatLockAutoExpire" checked> فتح الدردشة تلقائيًا عند هذا الوقت</label><div class="chat-lock-form-note">يمكنك تحديد وقت الانتهاء أو إلغاء التحديد لفتح الدردشة يدويًا.</div></div>
+            <div class="full"><label>سبب القفل</label><textarea id="chatLockReasonInput" rows="3" placeholder="سبب ظهور رسالة القفل للطلاب"></textarea></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:18px;">
+            <button class="btn" onclick="closeChatLockModal()" style="flex:1;background:var(--bg-secondary);border:1px solid var(--border);">إلغاء</button>
+            <button class="btn" onclick="saveChatLockSettings()" style="flex:1;background:var(--accent-gradient);color:#fff;border:0;">حفظ القفل</button>
+        </div>
+    </div>
+
+    <div class="edit-modal" id="chatEditMessageModal">
+        <button onclick="closeChatEditModal()" style="position:static;float:left;font-size:1.5rem;background:none;border:none;color:var(--text-muted);cursor:pointer;">&times;</button>
+        <h3>تعديل الرسالة</h3>
+        <textarea id="chatEditMessageInput" rows="5" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg-secondary);color:var(--text-primary);font-family:inherit;"></textarea>
+        <div style="display:flex;gap:10px;margin-top:15px;">
+            <button class="btn" onclick="closeChatEditModal()" style="flex:1;background:var(--bg-secondary);border:1px solid var(--border);">إلغاء</button>
+            <button class="btn" onclick="saveChatEditMessage()" style="flex:1;background:var(--accent-gradient);color:#fff;border:0;">حفظ التعديل</button>
+        </div>
+    </div>
+
+    <!-- ===== NEW OVERLAY QUIZ PLAYER ===== -->
+    <div id="quizOverlay">
+        <div class="quiz-container" id="quizContainer">
+            <!-- Start Screen -->
+            <div class="quiz-start-screen" id="quizStartScreen">
+                <h2 id="quizStartTitle">اختبار</h2>
+                <p id="quizStartDesc">ستحتاج للإجابة على جميع الأسئلة. يمكنك التنقل بين الأسئلة باستخدام زر التالي والسابق.</p>
+                <div class="btn-start-group">
+                    <button class="btn-cancel" onclick="closeQuiz()">إلغاء</button>
+                    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار</button>
+                </div>
+            </div>
+
+            <!-- Active Quiz Screen -->
+            <div id="quizActiveScreen" style="display:none;">
+                <div class="quiz-progress-wrapper">
+                    <div class="quiz-progress-bar"><div class="fill" id="quizProgressFill"></div></div>
+                    <div class="quiz-progress-text"><span id="quizProgressText">1 / 1</span><span id="quizProgressPercent">0%</span></div>
+                </div>
+                
+                <div class="quiz-header">
+                    <h2 id="quizHeaderTitle">السؤال</h2>
+                    <button class="close-btn" onclick="closeQuiz()">&times;</button>
+                </div>
+
+                <div class="question-area">
+                    <div class="q-wrap">
+                        <img id="questionImage" class="q-img" src="" style="display:none;">
+                        <div class="q-text" id="questionText"></div>
+                    </div>
+                    
+                    <div class="options-area" id="optionsArea"></div>
+                </div>
+
+                <div class="quiz-actions">
+                    <button class="btn btn-prev" id="prevQuestionBtn" onclick="prevQuestion()"><i class="fas fa-arrow-right"></i> السابق</button>
+                    <button class="btn btn-next" id="nextQuestionBtn" onclick="nextQuestion()">التالي <i class="fas fa-arrow-left"></i></button>
+                    <button class="btn btn-finish" id="finishQuizBtn" onclick="submitQuiz()">إنهاء الاختبار</button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div class="quiz-result-screen" id="quizResultScreen">
+                <div class="score-circle" id="scoreCircle">0%</div>
+                <h3 id="resultTitle">النتيجة</h3>
+                <div id="quizResultLoading" class="quiz-result-loading" style="display:none;"><span class="mini-spin"></span><span>جاري احتساب الدرجات وتصحيح الأسئلة...</span></div>
+                <p id="resultDetails" style="color:var(--text-muted); margin-bottom:20px;"></p>
+                <div id="resultCorrections" class="quiz-corrections"></div>
+                <button class="auth-btn quiz-close-result-btn profile-style-close" onclick="closeQuiz()" style="margin-top:20px;"><i class="fas fa-arrow-right"></i><span>إغلاق الاختبار</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== NEW EDIT MODAL FOR COURSE PAGE TEXTS ===== -->
+    <div class="edit-modal" id="editCoursePageTextsModal">
+        <button onclick="document.getElementById('editCoursePageTextsModal').classList.remove('active')" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="editCoursePageTextsTitle"></h3>
+        <div style="max-height: 60vh; overflow-y: auto; padding-right: 5px; display: flex; flex-direction: column; gap: 10px;">
+            <div><label id="editCPTCoursesPageTitleArLabel"></label><input type="text" id="editCPTCoursesPageTitleAr"></div>
+            <div><label id="editCPTCoursesPageTitleEnLabel"></label><input type="text" id="editCPTCoursesPageTitleEn"></div><hr>
+            
+            <div><label id="editCPTBackCoursesArLabel"></label><input type="text" id="editCPTBackCoursesAr"></div>
+            <div><label id="editCPTBackCoursesEnLabel"></label><input type="text" id="editCPTBackCoursesEn"></div><hr>
+
+            <div><label id="editCPTLessonsLblArLabel"></label><input type="text" id="editCPTLessonsLblAr"></div>
+            <div><label id="editCPTLessonsLblEnLabel"></label><input type="text" id="editCPTLessonsLblEn"></div><hr>
+
+            <div><label id="editCPTHoursLblArLabel"></label><input type="text" id="editCPTHoursLblAr"></div>
+            <div><label id="editCPTHoursLblEnLabel"></label><input type="text" id="editCPTHoursLblEn"></div><hr>
+
+            <div><label id="editCPTQuizzesLblArLabel"></label><input type="text" id="editCPTQuizzesLblAr"></div>
+            <div><label id="editCPTQuizzesLblEnLabel"></label><input type="text" id="editCPTQuizzesLblEn"></div><hr>
+
+            <div><label id="editCPTStudentsLblArLabel"></label><input type="text" id="editCPTStudentsLblAr"></div>
+            <div><label id="editCPTStudentsLblEnLabel"></label><input type="text" id="editCPTStudentsLblEn"></div><hr>
+
+            <div><label id="editCPTLbTitleArLabel"></label><input type="text" id="editCPTLbTitleAr"></div>
+            <div><label id="editCPTLbTitleEnLabel"></label><input type="text" id="editCPTLbTitleEn"></div><hr>
+
+            <div><label id="editCPTLessonsTitleArLabel"></label><input type="text" id="editCPTLessonsTitleAr"></div>
+            <div><label id="editCPTLessonsTitleEnLabel"></label><input type="text" id="editCPTLessonsTitleEn"></div><hr>
+
+            <div><label id="editCPTChatTitleArLabel"></label><input type="text" id="editCPTChatTitleAr"></div>
+            <div><label id="editCPTChatTitleEnLabel"></label><input type="text" id="editCPTChatTitleEn"></div><hr>
+
+            <div><label id="editCPTChatPlaceholderArLabel"></label><input type="text" id="editCPTChatPlaceholderAr"></div>
+            <div><label id="editCPTChatPlaceholderEnLabel"></label><input type="text" id="editCPTChatPlaceholderEn"></div><hr>
+
+            <div><label id="editCPTEnrollBtnArLabel"></label><input type="text" id="editCPTEnrollBtnAr"></div>
+            <div><label id="editCPTEnrollBtnEnLabel"></label><input type="text" id="editCPTEnrollBtnEn"></div><hr>
+
+
+            <div><label id="editCPTLessonArLabel"></label><input type="text" id="editCPTLessonAr"></div>
+            <div><label id="editCPTLessonEnLabel"></label><input type="text" id="editCPTLessonEn"></div><hr>
+
+            <div><label id="editCPTQuizLabelArLabel"></label><input type="text" id="editCPTQuizLabelAr"></div>
+            <div><label id="editCPTQuizLabelEnLabel"></label><input type="text" id="editCPTQuizLabelEn"></div><hr>
+
+            <div><label id="editCPTCompletedArLabel"></label><input type="text" id="editCPTCompletedAr"></div>
+            <div><label id="editCPTCompletedEnLabel"></label><input type="text" id="editCPTCompletedEn"></div><hr>
+
+            <div><label id="editCPTEnrolledMsgArLabel"></label><input type="text" id="editCPTEnrolledMsgAr"></div>
+            <div><label id="editCPTEnrolledMsgEnLabel"></label><input type="text" id="editCPTEnrolledMsgEn"></div><hr>
+
+            <div><label id="editCPTAddCourseTitleArLabel"></label><input type="text" id="editCPTAddCourseTitleAr"></div>
+            <div><label id="editCPTAddCourseTitleEnLabel"></label><input type="text" id="editCPTAddCourseTitleEn"></div><hr>
+
+            <div><label id="editCPTManageCodesTitleArLabel"></label><input type="text" id="editCPTManageCodesTitleAr"></div>
+            <div><label id="editCPTManageCodesTitleEnLabel"></label><input type="text" id="editCPTManageCodesTitleEn"></div>
+        </div>
+        <button onclick="saveCoursePageTexts()" style="width:100%; padding:12px; margin-top:15px; background:var(--accent-gradient); color:#fff; border:none; border-radius:var(--btn-radius); font-weight:700; cursor:pointer;" id="saveCoursePageTextsBtn"></button>
+    </div>
+
+    <!-- ===== COURSES ADMIN MODALS ===== -->
+    <!-- Add/Edit Course -->
+    <div class="edit-modal" id="addCourseModal">
+        <button onclick="document.getElementById('addCourseModal').classList.remove('active'); clearCourseForm();" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="addCourseModalTitle"></h3>
+        <div>
+            <label id="addCourseTitleArLbl"></label><input type="text" id="addCourseTitleAr">
+            <label id="addCourseTitleEnLbl"></label><input type="text" id="addCourseTitleEn">
+            <label id="addCourseDescArLbl"></label><textarea id="addCourseDescAr" rows="3"></textarea>
+            <label id="addCourseDescEnLbl"></label><textarea id="addCourseDescEn" rows="3"></textarea>
+            <label id="addCoursePriceLbl"></label><input type="number" id="addCoursePrice" placeholder="99">
+            <label id="addCourseImgLbl"></label><input type="file" id="addCourseImg" accept="image/*">
+            <button onclick="saveCourse()" style="width:100%; padding:12px; margin-top:15px; background:var(--accent-gradient); color:#fff; border:none; border-radius:var(--btn-radius); font-weight:700; cursor:pointer;" id="saveCourseBtn"></button>
+        </div>
+    </div>
+
+    <!-- Add Lesson (Updated with Assignment/Project Logic) -->
+    <div class="edit-modal" id="addLessonModal">
+        <button onclick="document.getElementById('addLessonModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="addLessonModalTitle"></h3>
+        <div>
+            <label id="addLessonTitleArLbl"></label><input type="text" id="addLessonTitleAr">
+            <label id="addLessonTitleEnLbl"></label><input type="text" id="addLessonTitleEn">
+            <label id="addLessonTypeLbl"></label>
+            <select id="addLessonType">
+                <option value="video" id="lessonTypeVideo">فيديو</option>
+                <option value="url" id="lessonTypeUrl">رابط خارجي</option>
+            </select>
+            <label id="addLessonUrlLbl"></label><input type="text" id="addLessonUrl" placeholder="رابط الفيديو أو الحصة">
+            <label id="addLessonDurationLbl"></label><input type="number" id="addLessonDuration" placeholder="المدة بالدقائق">
+            <label id="addLessonXPLbl"></label><input type="number" id="addLessonXP" placeholder="نقاط الخبرة عند الإكمال">
+            <hr>
+            <div style="margin-top: 10px;">
+                <label>طلب تصميم / واجب (يظهر في صفحة الواجبات)</label>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                    <input type="checkbox" id="addLessonHasAssignment" style="width:20px; height:20px;">
+                    <label for="addLessonHasAssignment" style="margin:0;">نعم، هذه الحصة تتطلب تصميم</label>
+                </div>
+                <div id="assignmentXPHidden" style="display:none;">
+                    <label id="addLessonAssignmentXPLbl">نقاط الخبرة عند الموافقة على التصميم</label>
+                    <input type="number" id="addLessonAssignmentXP" value="50">
+                    <label id="addLessonAssignmentTitleArLbl">عنوان الواجب (عربي)</label>
+                    <input type="text" id="addLessonAssignmentTitleAr" placeholder="مثل: تصميم شعار جديد">
+                    <label id="addLessonAssignmentTitleEnLbl">عنوان الواجب (English)</label>
+                    <input type="text" id="addLessonAssignmentTitleEn" placeholder="E.g. Design a new logo">
+                </div>
+            </div>
+            <hr>
+            <button onclick="saveLesson()" style="width:100%; padding:12px; margin-top:15px; background:var(--accent-gradient); color:#fff; border:none; border-radius:var(--btn-radius); font-weight:700; cursor:pointer;" id="saveLessonBtn"></button>
+        </div>
+    </div>
+
+    <!-- Manage Codes -->
+    <div class="edit-modal" id="manageCodesModal">
+        <button onclick="document.getElementById('manageCodesModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="manageCodesTitle"></h3>
+        <div>
+            <div style="background: var(--bg-secondary); padding: 15px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 15px;">
+                <label id="newCodeLabel"></label><input type="text" id="newCodeInput" placeholder="اكتب الكود الجديد">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0;">
+                    <div><label id="codeStartLabel"></label><input type="datetime-local" id="codeStartDate"></div>
+                    <div><label id="codeEndLabel"></label><input type="datetime-local" id="codeEndDate"></div>
+                </div>
+                <button onclick="createNewCode()" style="width:100%; padding:12px; margin-top:10px; background:var(--accent1); color:#fff; border:none; border-radius:var(--btn-radius); font-weight:700; cursor:pointer;" id="createCodeBtn">إنشاء الكود</button>
+                <div id="codeSearchFilterV12" class="code-search-filter-v12">
+                    <div class="code-search-input-wrap-v12">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <input id="codeSearchInputV12" type="search" autocomplete="off" placeholder="ابحث بالاسم أو البريد الإلكتروني">
+                        <button type="button" id="codeSearchClearV12" class="code-search-clear-v12" aria-label="مسح البحث" title="مسح البحث">&times;</button>
+                    </div>
+                    <div class="code-filter-row-v12" role="group" aria-label="فلترة الأكواد">
+                        <button type="button" class="code-filter-btn-v12 active" data-code-filter="all">الكل</button>
+                        <button type="button" class="code-filter-btn-v12" data-code-filter="unused">غير مستخدمة</button>
+                        <button type="button" class="code-filter-btn-v12" data-code-filter="used">مستخدمة</button>
+                        <button type="button" class="code-filter-btn-v12" data-code-filter="expired">منتهية</button>
+                    </div>
+                </div>
+                <button onclick="openTermsEditor()" style="width:100%; padding:10px; margin-top:8px; background:transparent; color:var(--text-primary); border:1px solid var(--border); border-radius:var(--btn-radius); font-weight:700; cursor:pointer;" id="manageTermsBtn"><i class="fas fa-file-contract"></i> إدارة الشروط والأحكام</button>
+            </div>
+            <table class="admin-table" id="codesTable">
+                <thead><tr><th>الكود</th><th>بداية</th><th>نهاية</th><th>الاستخدامات</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                <tbody id="codesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Manage users who used an enrollment code -->
+    <div class="edit-modal" id="codeUsersModal" style="max-width:720px;">
+        <button onclick="document.getElementById('codeUsersModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3>المستخدمون الذين استخدموا الكود</h3>
+        <div style="margin:8px 0 14px;color:var(--text-muted);font-size:.9rem;line-height:1.7;">عرض بيانات الحسابات التي استخدمت هذا الكود.</div>
+        <div id="codeUsersList"></div>
+    </div>
+
+    <!-- Terms & Conditions -->
+    <div class="edit-modal" id="termsEditorModal" style="max-width:680px;">
+        <button onclick="document.getElementById('termsEditorModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3>الشروط والأحكام</h3>
+        <p style="color:var(--text-muted);line-height:1.7;">اكتب كل شرط في سطر مستقل. يمكنك الإضافة أو الحذف أو تعديل النص متى شئت.</p>
+        <textarea id="termsEditorText" rows="10" style="width:100%;padding:12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);font-family:inherit;line-height:1.8;"></textarea>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
+            <button onclick="document.getElementById('termsEditorModal').classList.remove('active');" class="code-action-btn">إلغاء</button>
+            <button onclick="saveTermsEditor()" class="code-action-btn success">حفظ الشروط</button>
+        </div>
+    </div>
+
+    <!-- Terms shown before enrollment -->
+    <div class="edit-modal" id="enrollTermsModal" style="max-width:680px;">
+        <button onclick="document.getElementById('enrollTermsModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3>الشروط والأحكام</h3>
+        <div id="enrollTermsList" style="max-height:320px;overflow:auto;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-secondary);line-height:1.9;"></div>
+        <label style="display:flex;gap:10px;align-items:flex-start;margin-top:15px;cursor:pointer;line-height:1.7;">
+            <input type="checkbox" id="enrollTermsAgree" style="margin-top:6px;">
+            <span>أوافق على <a href="#" onclick="event.preventDefault(); openEnrollmentTermsPreview();" style="color:var(--primary);font-weight:800;text-decoration:underline;">الشروط والأحكام</a> وأتعهد بالالتزام بها.</span>
+        </label>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+            <button id="enrollTermsContinueBtn" class="code-action-btn success">متابعة</button>
+        </div>
+    </div>
+
+    <!-- Terms preview opened from the enrollment checkbox link -->
+    <div class="edit-modal" id="enrollTermsPreviewModal" style="max-width:680px;">
+        <button onclick="document.getElementById('enrollTermsPreviewModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3>الشروط والأحكام</h3>
+        <div id="enrollTermsPreviewList" style="max-height:60vh;overflow:auto;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-secondary);line-height:1.9;"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+            <button type="button" onclick="document.getElementById('enrollTermsPreviewModal').classList.remove('active');" class="code-action-btn success">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- Suspend an enrollment code -->
+    <div class="edit-modal" id="courseAccessSuspendModal" style="max-width:620px;">
+        <button onclick="document.getElementById('courseAccessSuspendModal').classList.remove('active');" style="position:static; float:left; font-size:1.5rem; background:none; border:none; color:var(--text-muted); cursor:pointer;">&times;</button>
+        <h3 id="courseSuspendTitle">إيقاف الكود عن الدخول إلى الدورة</h3>
+        <div class="code-suspend-form">
+            <div id="suspendCodeLabel" style="font-weight:700;margin-bottom:10px;"></div>
+            <div class="code-suspend-users">
+                <div class="code-suspend-users-header">
+                    <strong>الحسابات التي تريد إيقافها</strong>
+                    <button type="button" class="code-suspend-select-all" id="suspendSelectAllBtn">تحديد الكل</button>
+                </div>
+                <div id="codeSuspendUsersList" class="code-suspend-users-list"><div style="padding:10px;text-align:center;color:var(--text-muted)">جاري تحميل الحسابات...</div></div>
+                <div id="codeSuspendSelectedCount" class="code-suspend-selected-count">تم تحديد 0 حساب</div>
+            </div>
+            <label id="courseSuspendDurationLabel">مدة الإيقاف</label>
+            <div id="courseSuspendDurationChoices" class="suspend-duration-choices" role="radiogroup" aria-label="مدة الإيقاف">
+                <button type="button" class="suspend-duration-choice active" data-duration="1d"><i class="fas fa-clock"></i><span id="suspendChoice1d">يوم واحد</span></button>
+                <button type="button" class="suspend-duration-choice" data-duration="3d"><i class="fas fa-calendar-day"></i><span id="suspendChoice3d">3 أيام</span></button>
+                <button type="button" class="suspend-duration-choice" data-duration="7d"><i class="fas fa-calendar-week"></i><span id="suspendChoice7d">7 أيام</span></button>
+                <button type="button" class="suspend-duration-choice" data-duration="30d"><i class="fas fa-calendar-alt"></i><span id="suspendChoice30d">30 يومًا</span></button>
+                <button type="button" class="suspend-duration-choice" data-duration="custom"><i class="fas fa-calendar-check"></i><span id="suspendChoiceCustom">تاريخ ووقت محدد</span></button>
+                <button type="button" class="suspend-duration-choice" data-duration="permanent"><i class="fas fa-ban"></i><span id="suspendChoicePermanent">حتى ألغي الإيقاف بنفسي</span></button>
+            </div>
+            <select id="courseSuspendDuration" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+                <option value="1d">يوم واحد</option><option value="3d">3 أيام</option><option value="7d">7 أيام</option><option value="30d">30 يومًا</option><option value="custom">تاريخ ووقت محدد</option><option value="permanent">حتى ألغي الإيقاف بنفسي</option>
+            </select>
+            <div id="courseSuspendCustomWrap" style="display:none;">
+                <label id="courseSuspendUntilLabel">ينتهي الإيقاف في</label>
+                <input type="datetime-local" id="courseSuspendUntil">
+                <div id="courseSuspendTimeNote" class="chat-lock-form-note">التاريخ والوقت حسب توقيت المملكة العربية السعودية.</div>
+            </div>
+            <label id="courseSuspendReasonLabel">سبب الإيقاف (اختياري)</label>
+            <textarea id="courseSuspendReason" rows="3" placeholder="اكتب سبب الإيقاف..."></textarea>
+            <button id="confirmCourseSuspendBtn" class="code-action-btn danger" style="width:100%;padding:11px;font-weight:700;">إيقاف الكود</button>
+        </div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/02-app-core-01.js?v=20261127"></script>
+<script src="js/02-app-core-02.js?v=20261127"></script>
+<script src="js/02-app-core-03.js?v=20261127"></script>
+<script src="js/02-app-core-04.js?v=20261127"></script>
+<script src="js/02-app-core-05.js?v=20261127"></script>
+<script src="js/02-app-core-06.js?v=20261127"></script>
+<script src="js/02-app-core-07.js?v=20261127"></script>
+<script src="js/02-app-core-08.js?v=20261127"></script>
+<script src="js/02-app-core-09.js?v=20261127"></script>
+<script src="js/02-app-core-10.js?v=20261127"></script>
+
+
+<!-- ===== FINAL PATCH 25: Firestore course-state persistence + code lifecycle + terms + desktop emoji ===== -->
+<script src="js/03-anon.js?v=20261127"></script>
+<script id="arabic-only-final-fixes" src="js/04-arabic-only-final-fixes.js?v=20261127"></script>
+
+
+
+<script src="js/05-Dark-light-logo-must-follow-theme-even-w.js?v=20261127"></script>
+
+
+<!-- ===== FINAL V14: reliable lesson playback + reliable chat profiles ===== -->
+
+
+
+<!-- V17: resilient profile/data loader. Prevent one restricted subcollection from breaking the whole profile. -->
+
+<!-- ===== FINAL PATCH 27: lesson progress + code lifecycle/tabs + standalone terms + mobile viewport ===== -->
+<script src="js/06-A-Lesson-progress-is-account-data-not-lo.js?v=20261127"></script>
+
+
+
+<!-- ===== FINAL PATCH 28: final behavior corrections ===== -->
+<script src="js/07-Linked-item-navigation-is-the-only-place.js?v=20261127"></script>
+
+<!-- ===== ANANAS FINAL PATCH: route fallback + UI polish ===== -->
+<script src="js/08-oldPersist.js?v=20261127"></script>
+
+
+<!-- ===== ANANAS UI/UX + LIGHT MODE + MOBILE VIEWPORT + VIDEO PROGRESS FINAL REFINEMENT ===== -->
+
+
+<script src="js/09-Keep-only-the-one-useful-lesson-reminder.js?v=20261127"></script>
+
+
+
+
+<script id="ananas-v4-functional-upgrade" src="js/10-ananas-v4-functional-upgrade.js?v=20261127"></script>
+
+
+
+<script id="ananas-final-profile-files-chat-patch-LAST" src="js/11-ananas-final-profile-files-chat-patch-LAST.js?v=20261127"></script>
+
+<script id="ananas-final-user-request-v5" src="js/12-ananas-final-user-request-v5.js?v=20261127"></script>
+
+<script id="ananas-final-v5-extra" src="js/13-ananas-final-v5-extra.js?v=20261127"></script>
+
+
+<!-- ===== ANANAS FINAL V12 REPAIR PATCH ===== -->
+
+<script id="ananas-v12-repair-script" src="js/14-ananas-v12-repair-script.js?v=20261127"></script>
+
+
+<script id="aa-rebuilt-profile-runtime" src="js/15-aa-rebuilt-profile-runtime.js?v=20261127"></script>
+
+<!-- ===== FINAL PROFILE SELF-EDIT / PERSONAL-WORK UI PATCH ===== -->
+
+<script id="final-profile-self-edit-work-patch" src="js/16-final-profile-self-edit-work-patch.js?v=20261127"></script>
+
+
+
+
+<script id="final-live-content-xp-fix" src="js/17-final-live-content-xp-fix.js?v=20261127"></script>
+
+
+<!-- ===== FINAL LIVE PROFILE DATA + ASSIGNMENT SUBMITTER FIX ===== -->
+<script id="final-live-profile-and-assignment-fix" src="js/18-final-live-profile-and-assignment-fix.js?v=20261127"></script>
+
+
+
+<script id="aa-profile-data-skeleton-helper" src="js/19-aa-profile-data-skeleton-helper.js?v=20261127"></script>
+<script id="final-authoritative-profile-render" src="js/20-final-authoritative-profile-render.js?v=20261127"></script>
+
+
+<script id="final-mobile-directory-code-access-patch" src="js/21-final-mobile-directory-code-access-patch.js?v=20261127"></script>
+
+<script id="final-v9-comprehensive-mobile-directory-modal-patch" src="js/22-final-v9-comprehensive-mobile-directory-modal-patch.js?v=20261127"></script>
+
+<script src="js/23-anon.js?v=20261127"></script>
+
+<script id="code-manager-rebuild-v11" src="js/24-code-manager-rebuild-v11.js?v=20261127"></script>
+
+
+<script src="js/25-anon.js?v=20261127"></script>
+
+
+<!-- ===== FINAL MOBILE SIDE SCROLLBAR / SAFE CONTENT PATCH ===== -->
+
+<script src="js/26-markMobileScrollHosts.js?v=20261127"></script>
+
+
+
+<!-- ===== FINAL COURSE ACCESS LIFECYCLE PATCH ===== -->
+<script id="final-course-access-lifecycle-patch" src="js/27-final-course-access-lifecycle-patch.js?v=20261127"></script>
+<!-- ===== FINAL PROFILE MODAL LAYER / BUTTON REBIND PATCH ===== -->
+<script id="final-profile-modal-layer-fix-v2" src="js/28-final-profile-modal-layer-fix-v2.js?v=20261127"></script>
+
+<script id="final-page-open-scroll-top-patch" src="js/29-final-page-open-scroll-top-patch.js?v=20261127"></script>
+
+<script id="final-lessons-page-visibility-repair" src="js/30-final-lessons-page-visibility-repair.js?v=20261127"></script>
+
+<script id="final-lessons-page-back-direct" src="js/31-final-lessons-page-back-direct.js?v=20261127"></script>
+
+<!-- FINAL TOUCH CONTROL VISIBILITY V12: authoritative touch-only behavior -->
+
+<script id="lesson-touch-control-visibility-v12-script" src="js/32-lesson-touch-control-visibility-v12-script.js?v=20261127"></script>
+
+
+<!-- FINAL LESSON CONTROL ORDER V13 -->
+
+
+
+<!-- FINAL MOBILE CONTROL EDGE POSITION PATCH -->
+
+<!-- FINAL TOUCH BEHAVIOR V14: touch-only toggle + reliable auto-hide + fixed mobile order -->
+
+<script id="aa-touch-behavior-v14-script" src="js/33-aa-touch-behavior-v14-script.js?v=20261127"></script>
+
+
+
+<!-- FINAL DESKTOP LESSON CONTROLS: direct commands + speed menu anchored to button -->
+
+<script id="aa-final-desktop-controls-v15-script" src="js/34-aa-final-desktop-controls-v15-script.js?v=20261127"></script>
+
+
+<!-- FINAL HOLD-TO-2X + MEDIA GESTURE PROTECTION PATCH -->
+
+<script id="aa-final-hold2x-media-protection-script" src="js/35-aa-final-hold2x-media-protection-script.js?v=20261127"></script>
+
+
+<!-- FINAL HOLD-TO-2X VIDEO SURFACE + SPACE KEY PATCH -->
+
+<script id="aa-final-hold2x-surface-space-script" src="js/36-aa-final-hold2x-surface-space-script.js?v=20261127"></script>
+
+
+<!-- FINAL SURFACE LONG-PRESS 2X + DOWNLOAD GESTURE LOCK -->
+
+<script id="aa-final-surface-hold2x-script" src="js/37-aa-final-surface-hold2x-script.js?v=20261127"></script>
+
+
+
+<!-- FINAL HOLD-2X OVERLAY / CONTROL VISIBILITY PATCH -->
+
+<script id="aa-final-hold2x-overlay-script" src="js/38-aa-final-hold2x-overlay-script.js?v=20261127"></script>
+
+
+
+<!-- FINAL AUTHORITATIVE DESKTOP PLAY/PAUSE CONTROL -->
+<script id="aa-final-authoritative-desktop-play-v1" src="js/39-aa-final-authoritative-desktop-play-v1.js?v=20261127"></script>
+
+<script id="aa-authoritative-fullscreen-only-v4" src="js/40-aa-authoritative-fullscreen-only-v4.js?v=20261127"></script>
+
+<!-- FINAL UNIFIED LESSON KEYBOARD CONTROLLER V4 -->
+<script id="aa-final-unified-lesson-keyboard-v4" src="js/41-aa-final-unified-lesson-keyboard-v4.js?v=20261127"></script>
+
+
+
+
+<script id="aa-desktop-center-icon-clean-controller" src="js/42-aa-desktop-center-icon-clean-controller.js?v=20261127"></script>
+
+<!-- FINAL LESSON LAYOUT V15: rounded sidebar, independent scrolling, video-sized wrapper -->
+
+<script id="aa-final-lesson-layout-v15-script" src="js/43-aa-final-lesson-layout-v15-script.js?v=20261127"></script>
+
+
+
+<script id="final-authoritative-assignments-route" src="js/44-final-authoritative-assignments-route.js?v=20261127"></script>
+
+<script id="aa-performance-final-v1" src="js/45-aa-performance-final-v1.js?v=20261127"></script>
+
+
+
+<script id="ananas-modal-stack-controller" src="js/46-ananas-modal-stack-controller.js?v=20261127"></script>
+
+
+<script id="ananas-modal-stack-click-hook" src="js/47-ananas-modal-stack-click-hook.js?v=20261127"></script>
+
+
+
+
+
+
+
+<script id="chat-stage2-rebuilt-js" src="js/48-chat-stage2-rebuilt-js.js?v=20261127"></script>
+
+
+
+
+<script id="chat-stage6-hide-browser-scrollbar-js" src="js/49-chat-stage6-hide-browser-scrollbar-js.js?v=20261127"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="chat-image-lifecycle-stage28-js" src="js/50-chat-image-lifecycle-stage28-js.js?v=20261127"></script>
+<script id="chat-input-emoji-stage20-final-js" src="js/51-chat-input-emoji-stage20-final-js.js?v=20261127"></script>
+
+
+<script id="chat-stage23-unread-system-js" src="js/52-chat-stage23-unread-system-js.js?v=20261127"></script>
+
+
+
+<script id="aa-chat-fullscreen-stage6-final-js" src="js/53-aa-chat-fullscreen-stage6-final-js.js?v=20261127"></script>
+
+
+<script id="aa-chat-stage6-user-fixes-js" src="js/54-aa-chat-stage6-user-fixes-js.js?v=20261127"></script>
+
+
+<script id="aa-chat-stage7-smart-reply-js" src="js/55-aa-chat-stage7-smart-reply-js.js?v=20261127"></script>
+
+
+<script id="aa-chat-performance-lock-final" src="js/56-aa-chat-performance-lock-final.js?v=20261127"></script>
+
+
+
+<script id="aa-chat-smart-grouping-final-js" src="js/57-aa-chat-smart-grouping-final-js.js?v=20261127"></script>
+
+
+
+
+<script id="aa-chat-self-reply-name-final-fix" src="js/58-aa-chat-self-reply-name-final-fix.js?v=20261127"></script>
+
+
+<script id="chat-gallery-orientation-layout-final-js" src="js/59-chat-gallery-orientation-layout-final-js.js?v=20261127"></script>
+
+
+
+
+
+
+<script id="chat-lightbox-open-finish-v4" src="js/60-chat-lightbox-open-finish-v4.js?v=20261127"></script>
+
+
+
+
+
+<script id="chat-global-signout-cleanup-v8" src="js/61-chat-global-signout-cleanup-v8.js?v=20261127"></script>
+<script id="chat-profile-lightbox-return-final-v8" src="js/62-chat-profile-lightbox-return-final-v8.js?v=20261127"></script>
+
+<!-- FINAL COURSE OVERVIEW/DASHBOARD EXCLUSIVITY FIX -->
+
+<script id="final-course-overview-dashboard-exclusive-fix-script" src="js/63-final-course-overview-dashboard-exclusive-fix-script.js?v=20261127"></script>
+
+<!-- ===== STAGE 10: ADMIN SUPERPOWERS ===== -->
+
+<script id="aa-chat-stage10-admin-superpowers-js" src="js/64-aa-chat-stage10-admin-superpowers-js.js?v=20261127"></script>
+
+
+
+<!-- Global scrollbar policy: the browser/site scrollbar is hidden, while all scrollable areas remain scrollable. -->
+
+<!-- ===== STAGE 11: GLOBAL CHAT ADMIN CONTROLS ===== -->
+
+<script id="aa-chat-stage11-global-js" src="js/65-aa-chat-stage11-global-js.js?v=20261127"></script>
+
+
+
+<!-- ===== UNIFIED CHAT MESSAGE HIGHLIGHT ===== -->
+
+<script id="aa-chat-unified-message-highlight-js" src="js/66-aa-chat-unified-message-highlight-js.js?v=20261127"></script>
+
+<!-- ===== FINAL STAGE 10 WARNING + PIN OPEN-ROUTE FIX ===== -->
+
+<script id="aa-stage10-warning-pin-open-fix-js" src="js/67-aa-stage10-warning-pin-open-fix-js.js?v=20261127"></script>
+
+
+
+<script id="aa-requested-chat-mute-announcement-direction-fixes-js" src="js/68-aa-requested-chat-mute-announcement-direction-fixes-js.js?v=20261127"></script>
+
+
+<!-- ===== STAGE 13: STUDENT CHAT BACKGROUND + PERSONAL CHAT HISTORY ===== -->
+
+<script id="aa-chat-stage13-student-settings-js" src="js/69-aa-chat-stage13-student-settings-js.js?v=20261127"></script>
+
+<!-- ===== STAGE 14: CHAT SELF IDENTITY + PROFESSIONAL BACKGROUND EDITOR ===== -->
+
+<script id="aa-chat-stage14-self-and-background-js" src="js/70-aa-chat-stage14-self-and-background-js.js?v=20261127"></script>
+
+
+
+<!-- ===== FULL AUTH PAGE / AUTH FLOW V2 ===== -->
+
+<script src="js/71-script.js?v=20261127"></script>
+<script id="ananas-auth-page-v2-js" src="js/72-ananas-auth-page-v2-js.js?v=20261127"></script>
+
+
+
+
+<script id="ananas-auth-page-v3-js" src="js/73-ananas-auth-page-v3-js.js?v=20261127"></script>
+
+
+
+
+
+
+
+<script id="ananas-auth-country-picker-v4-js" src="js/74-ananas-auth-country-picker-v4-js.js?v=20261127"></script>
+
+
+<!-- ===== ANANAS FILES PAGE — FINAL REBUILD ===== -->
+
+<script id="ananas-files-final-js" src="js/75-ananas-files-final-js.js?v=20261127"></script>
+
+
+
+
+
+
+
+
+
+<script id="aa-files-lesson-final-v25" src="js/76-aa-files-lesson-final-v25.js?v=20261127"></script>
+
+
+
+
+<script id="final-subscription-management-lifecycle" src="js/77-final-subscription-management-lifecycle.js?v=20261127"></script>
+
+
+<!-- ===== FINAL SUBSCRIPTION ACCESS / ADMIN UI CORRECTION ===== -->
+<script id="final-subscription-access-correction" src="js/78-final-subscription-access-correction.js?v=20261127"></script>
+
+
+<!-- ===== FINAL MOBILE BOTTOM NAV REPAIR ===== -->
+
+<script id="aa-final-mobile-bottom-nav-repair-js" src="js/79-aa-final-mobile-bottom-nav-repair-js.js?v=20261127"></script>
+
+
+
+
+
+
+
+
+<!-- =========================================================
+     ANANAS ACADEMY — HASH ROUTER
+     Stable deep links + browser back/forward + GitHub Pages support.
+     Existing page rendering and business logic remain in place.
+========================================================= -->
+<script id="ananas-hash-router" src="js/80-ananas-hash-router.js?v=20261127"></script>
+
+<script id="aa-fixes" src="js/zz-fixes.js?v=20261127"></script>
+</body>
+</html>
