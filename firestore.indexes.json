@@ -1,0 +1,6 @@
+{ "indexes": [
+  { "collectionGroup": "messages", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "createdAt", "order": "ASCENDING" }] },
+  { "collectionGroup": "submissions", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "courseId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "public", "order": "ASCENDING" }] },
+  { "collectionGroup": "progress", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "uid", "order": "ASCENDING" }, { "fieldPath": "courseId", "order": "ASCENDING" }] },
+  { "collectionGroup": "submissions", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "courseId", "order": "ASCENDING" }, { "fieldPath": "uid", "order": "ASCENDING" }] }
+], "fieldOverrides": [ { "collectionGroup": "messages", "fieldPath": "createdAt", "indexes": [ { "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" } ] } ] }
