@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function isTeacher() { return signedIn() && (role() == 'teacher' || role() == 'admin'); }
+    function courseOf(cid) { return get(/databases/$(database)/documents/courses/$(cid)).data; }
+    function ownsCourse(cid) { return signedIn() && (courseOf(cid).teacherId == request.auth.uid || isAdmin()); }
+
+    // الحسابات: يقرأ صاحبه والمدير. التسجيل الذاتي بدور طالب فقط، وتغيير الدور للمدير وحده.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'student';
+      allow update: if signedIn() && ((request.auth.uid == uid && request.resource.data.role == resource.data.role) || isAdmin());
+    }
+    match /publicProfiles/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid;
+    }
+    match /portfolio/{id} {
+      allow read: if resource.data.isPublic == true || (signedIn() && (resource.data.uid == request.auth.uid || isAdmin()));
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    // الدورات: المنشورة للجميع، والمسودات لمالكها والمدير. الإنشاء للمدرّب والمدير.
+    match /courses/{cid} {
+      allow read: if resource.data.status == 'published' || (signedIn() && (resource.data.teacherId == request.auth.uid || isAdmin()));
+      allow create: if isTeacher() && request.resource.data.teacherId == request.auth.uid;
+      allow update, delete: if signedIn() && (resource.data.teacherId == request.auth.uid || isAdmin());
+      match /lessons/{lid} {
+        allow read: if courseOf(cid).status == 'published' || ownsCourse(cid);
+        allow write: if ownsCourse(cid);
+      }
+    }
+    // التسجيل في الدورات والتقدم: لصاحبه، ويقرؤه مدرّب الدورة والمدير
+    match /enrollments/{eid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin() || courseOf(resource.data.courseId).teacherId == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && eid == request.auth.uid + '_' + request.resource.data.courseId;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == resource.data.uid && request.resource.data.courseId == resource.data.courseId;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
