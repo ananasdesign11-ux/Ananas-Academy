@@ -1,5 +1,0 @@
-import { DATA } from '@/lib/data';
-import { Chip, Progress } from './ui';
-const num = (e: string) => parseInt(e.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
-export const Skills = () => <div className="card"><h3>مهاراتي</h3><div className="col" style={{ gap: 18 }}>{DATA.SK.map(([t, m, k, g, e]) => <div key={t}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{t}</b><Chip k={k}>{m.startsWith('موثّقة') ? 'موثّقة' : 'أضافتها الطالبة'}</Chip></div><div style={{ margin: '6px 0' }}><Progress v={num(e)} /></div><p style={{ fontSize: 12 }}>مستوى {g} · {e}</p></div>)}</div></div>;
-export const Profile = ({ name = 'سارة المطيري', headline = 'مصممة هوية بصرية' }: { name?: string; headline?: string }) => <div className="col"><div className="card" style={{ display: 'flex', gap: 16, alignItems: 'center' }}><span className="avatar" style={{ width: 64, height: 64, fontSize: 26 }}>{name[0]}</span><div style={{ flex: 1 }}><h2 style={{ fontSize: 24 }}>{name}</h2><p>{headline}</p></div></div><Skills /></div>;
