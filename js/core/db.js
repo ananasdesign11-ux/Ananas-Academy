@@ -11,7 +11,8 @@ export async function initFirebase() {
     import(`${base}/firebase-firestore.js`),
   ]);
   F = fsMod; A = authMod;
-  app = appMod.initializeApp(firebaseConfig);
+  // اسم خاص للتطبيق: جلسة أي موقع آخر على نفس النطاق (USERNAME.github.io) لا تنتقل إلى المنصة
+  app = appMod.initializeApp(firebaseConfig, 'ananas-academy');
   auth = A.getAuth(app);
   try {
     // تخزين محلي: يسمح بالقراءة دون اتصال ويقلل استهلاك الحصة المجانية
