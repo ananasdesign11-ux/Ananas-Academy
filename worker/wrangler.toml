@@ -1,0 +1,20 @@
+name = "ananas-ai"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+FIREBASE_PROJECT_ID = "ananas-academy-d09e2"
+# أصل الموقع فقط دون مسار. يمكن وضع أكثر من أصل مفصولة بفاصلة
+ALLOWED_ORIGINS = "https://USERNAME.github.io"
+PER_MINUTE = "6"
+PER_DAY = "30"
+# مزودون خارجيون (اختياري). المفتاح يضاف كسرّ بالأمر: npx wrangler secret put GEMINI_API_KEY
+# EXTRA_MODELS = '[{"id":"gemini","label":"Gemini","url":"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions","model":"PUT_MODEL_NAME","keyName":"GEMINI_API_KEY"}]'
+
+# للحد اليومي لكل مستخدم: npx wrangler kv namespace create LIMITS ثم ضع المعرّف وأزل التعليق
+# [[kv_namespaces]]
+# binding = "LIMITS"
+# id = "PUT_KV_ID"

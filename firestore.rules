@@ -1,0 +1,610 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- دوال مساعدة ----------
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function p(path) { return /databases/$(database)/documents/$(path); }
+    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function role() { return me().role; }
+    function active() { return signed() && me().status == 'active'; }
+    function has(roles) { return signed() && role() in roles; }
+    function isAdmin() { return has(['admin']); }
+    function isReviewer() { return has(['admin', 'supervisor']); }
+    function isContent() { return has(['admin', 'content']); }
+    function isModerator() { return has(['admin', 'content', 'supervisor']); }
+    function isSupport() { return has(['admin', 'support']); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function now() { return request.time.toMillis(); }
+
+    function course(cid) { return get(/databases/$(database)/documents/courses/$(cid)).data; }
+    function isOwnerOf(cid) { return signed() && course(cid).ownerId == uid(); }
+    function staffOf(cid) { return signed() && (course(cid).ownerId == uid() || uid() in course(cid).staffIds || role() == 'admin'); }
+    function perm(cid, name) { return name in course(cid).get('perms', {}).get(uid(), []); }
+    function canEdit(cid) { return active() && (role() == 'admin' || course(cid).ownerId == uid() || (uid() in course(cid).staffIds && perm(cid, 'edit'))); }
+    function canGrade(cid) { return active() && (role() == 'admin' || course(cid).ownerId == uid() || (uid() in course(cid).staffIds && perm(cid, 'grade'))); }
+    function enrollPath(u, cid) { return /databases/$(database)/documents/enrollments/$(u + '_' + cid); }
+    function enrolled(cid) {
+      return signed() && exists(enrollPath(uid(), cid))
+        && get(enrollPath(uid(), cid)).data.status in ['active', 'completed']
+        && (get(enrollPath(uid(), cid)).data.get('expiresAt', 0) == 0 || get(enrollPath(uid(), cid)).data.expiresAt > now());
+    }
+    function orgCan(student) {
+      return signed() && exists(/databases/$(database)/documents/orgMembers/$(uid() + '_' + student))
+        && get(/databases/$(database)/documents/orgMembers/$(uid() + '_' + student)).data.status == 'accepted';
+    }
+    function likeToggle() {
+      return changed().hasOnly(['likes'])
+        && request.resource.data.likes.toSet().difference(resource.data.likes.toSet()).hasOnly([uid()])
+        && resource.data.likes.toSet().difference(request.resource.data.likes.toSet()).hasOnly([uid()]);
+    }
+
+    // ---------- الحسابات والهوية ----------
+    match /users/{u} {
+      allow get: if signed() && (uid() == u || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signed() && uid() == u
+        && request.resource.data.role == 'student'
+        && request.resource.data.status == 'active'
+        && getAfter(p('identities/' + request.resource.data.publicId)).data.uid == u;
+      allow update: if signed() && (
+        (uid() == u && active() && changed().hasOnly(['name', 'phone', 'timezone', 'onboarding', 'onboardingDone', 'notifyPrefs']))
+        || (isAdmin() && (uid() != u || !changed().hasAny(['role', 'status']))));
+      // البيانات الخاصة: ملاحظات، مفضلة، خطة، تقويم، مكتبة
+      match /{col}/{docId} { allow read, write: if signed() && uid() == u; }
+    }
+
+    match /identities/{pid} {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.uid == uid()
+        && getAfter(p('users/' + uid())).data.publicId == pid;
+      allow update: if isAdmin() && changed().hasOnly(['status']);
+      // لا حذف أبداً: المعرّف لا يُعاد استخدامه
+    }
+
+    match /publicProfiles/{pid} {
+      allow get: if (resource != null && (resource.data.visible == true || (signed() && resource.data.uid == uid()))) || isAdmin();
+      allow list: if (resource.data.visible == true && resource.data.searchable == true) || isAdmin();
+      allow create: if signed() && request.resource.data.uid == uid()
+        && getAfter(p('identities/' + pid)).data.uid == uid();
+      allow update: if signed() && changed().hasAny(['uid']) == false && (resource.data.uid == uid() || isAdmin());
+    }
+
+    match /identityStats/{pid} {
+      allow get: if signed() && (get(p('publicProfiles/' + pid)).data.uid == uid() || isAdmin());
+      allow create: if request.resource.data.keys().hasOnly(['views', 'qr'])
+        && request.resource.data.views == 1 && request.resource.data.qr in [0, 1]
+        && exists(p('publicProfiles/' + pid));
+      allow update: if changed().hasOnly(['views', 'qr'])
+        && request.resource.data.views == resource.data.views + 1
+        && request.resource.data.qr - resource.data.qr in [0, 1];
+    }
+
+    // ---------- الدورات ----------
+    match /courses/{cid} {
+      allow read: if resource.data.status == 'published'
+        || (signed() && (resource.data.ownerId == uid() || uid() in resource.data.staffIds || isReviewer() || exists(enrollPath(uid(), cid))));
+      allow create: if active() && role() in ['instructor', 'admin']
+        && request.resource.data.ownerId == uid() && request.resource.data.status == 'draft'
+        && request.resource.data.enrolledCount == 0 && request.resource.data.ratingCount == 0 && request.resource.data.ratingSum == 0;
+      allow update: if signed() && (
+        isAdmin()
+        || (role() == 'supervisor' && changed().hasOnly(['status', 'rejectReason', 'updatedAt']))
+        // المالك: لا يغيّر العدادات، ولا ينشر إلا إذا كانت المراجعة غير إلزامية
+        || (active() && resource.data.ownerId == uid()
+            && !changed().hasAny(['ownerId', 'enrolledCount', 'ratingSum', 'ratingCount'])
+            && (request.resource.data.status == resource.data.status
+                || (resource.data.status != 'suspended' && request.resource.data.status in ['draft', 'review', 'archived'])
+                || (resource.data.status in ['draft', 'rejected'] && request.resource.data.status == 'published'
+                    && get(p('settings/global')).data.requireReview == false)))
+        || (active() && uid() in resource.data.staffIds && 'edit' in resource.data.get('perms', {}).get(uid(), [])
+            && !changed().hasAny(['ownerId', 'staffIds', 'perms', 'staffNames', 'status', 'enrolledCount', 'ratingSum', 'ratingCount']))
+        // عداد المسجلين: عند تسجيل حقيقي أو قبول من فريق الدورة
+        || (changed().hasOnly(['enrolledCount']) && request.resource.data.enrolledCount == resource.data.enrolledCount + 1
+            && ((!exists(enrollPath(uid(), cid)) && existsAfter(enrollPath(uid(), cid)))
+                || resource.data.ownerId == uid() || uid() in resource.data.staffIds))
+        // التقييم: مراجعة واحدة لكل مسجل
+        || (changed().hasOnly(['ratingSum', 'ratingCount'])
+            && !exists(p('courses/' + cid + '/reviews/' + uid()))
+            && request.resource.data.ratingCount == resource.data.ratingCount + 1
+            && request.resource.data.ratingSum == resource.data.ratingSum + getAfter(p('courses/' + cid + '/reviews/' + uid())).data.rating));
+      allow delete: if isAdmin();
+
+      match /lessons/{id} {
+        allow read: if enrolled(cid) || staffOf(cid) || isReviewer() || resource.data.get('preview', false) == true;
+        allow write: if canEdit(cid);
+      }
+      match /quizzes/{id} {
+        allow read: if enrolled(cid) || staffOf(cid) || isReviewer() || (signed() && resource.data.get('entry', false) == true);
+        allow write: if canEdit(cid);
+      }
+      // مفاتيح الإجابة: لفريق الدورة، وللطالب بعد التسليم إن سمح المدرب
+      match /keys/{qid} {
+        allow read: if staffOf(cid) || isReviewer()
+          || (signed() && get(p('courses/' + cid + '/quizzes/' + qid)).data.get('showAnswers', false) == true
+              && get(p('attempts/' + uid() + '_' + qid + '_1')).data.status != 'progress');
+        allow write: if canEdit(cid);
+      }
+      match /tasks/{id} {
+        allow read: if enrolled(cid) || staffOf(cid) || isReviewer();
+        allow write: if canEdit(cid);
+      }
+      match /sessions/{sid} {
+        allow read: if enrolled(cid) || staffOf(cid) || isReviewer();
+        allow write: if canEdit(cid);
+        match /attendance/{student} {
+          allow read: if (signed() && uid() == student) || staffOf(cid);
+          allow create: if staffOf(cid) || (uid() == student && enrolled(cid)
+            && request.resource.data.present == false && request.resource.data.rating == 0);
+          allow update: if staffOf(cid) || (uid() == student && changed().hasOnly(['rating'])
+            && resource.data.present == true && request.resource.data.rating in [0, 1, 2, 3, 4, 5]);
+          allow delete: if staffOf(cid);
+        }
+      }
+      // دردشة الدورة
+      match /chat/{mid} {
+        allow read: if enrolled(cid) || staffOf(cid);
+        allow create: if active() && (enrolled(cid) || staffOf(cid))
+          && request.resource.data.uid == uid()
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt > now() - 600000 && request.resource.data.createdAt < now() + 600000;
+        allow delete: if signed() && (resource.data.uid == uid() || staffOf(cid));
+      }
+      match /studentNotes/{student} { allow read, write: if staffOf(cid); }
+      match /versions/{id} {
+        allow read: if staffOf(cid) || isReviewer();
+        allow create: if canEdit(cid);
+      }
+      match /reviews/{student} {
+        allow read: if true;
+        allow create: if uid() == student && active() && enrolled(cid)
+          && request.resource.data.rating in [1, 2, 3, 4, 5];
+        allow delete: if isModerator();
+      }
+    }
+
+    // ---------- التسجيل والتقدم ----------
+    match /enrollments/{eid} {
+      allow get: if signed() && (eid.split('_')[0] == uid() || isReviewer() || staffOf(resource.data.courseId) || orgCan(resource.data.uid));
+      allow list: if signed() && (resource.data.uid == uid() || isReviewer() || staffOf(resource.data.courseId) || orgCan(resource.data.uid));
+
+      function courseNew() { return course(request.resource.data.courseId); }
+      function selfFree() {
+        return courseNew().price == 0 && (
+          courseNew().enrollmentRule in ['open', 'free']
+          || (courseNew().enrollmentRule == 'prereq'
+              && get(enrollPath(uid(), courseNew().prereqCourseId)).data.status == 'completed')
+          || (courseNew().enrollmentRule == 'test' && passedEntry()));
+      }
+      function passedEntry() {
+        return get(p('attempts/' + request.resource.data.testAttempt)).data.uid == uid()
+          && get(p('attempts/' + request.resource.data.testAttempt)).data.quizId == courseNew().entryQuiz
+          && get(p('attempts/' + request.resource.data.testAttempt)).data.correct * 100
+             >= get(p('courses/' + request.resource.data.courseId + '/quizzes/' + courseNew().entryQuiz)).data.passPct
+                * get(p('attempts/' + request.resource.data.testAttempt)).data.autoTotal;
+      }
+      function validExpiry() {
+        return courseNew().get('accessDays', 0) == 0
+          ? request.resource.data.expiresAt == 0
+          : request.resource.data.expiresAt > 0 && request.resource.data.expiresAt <= now() + (courseNew().accessDays + 1) * 86400000;
+      }
+      allow create: if isAdmin() || (active()
+        && eid == uid() + '_' + request.resource.data.courseId
+        && request.resource.data.uid == uid()
+        && courseNew().status == 'published'
+        && validExpiry()
+        && ((request.resource.data.status == 'pending' && courseNew().enrollmentRule in ['approval', 'conditional'])
+            || (request.resource.data.status == 'active' && selfFree())));
+      allow update: if isAdmin()
+        || (resource.data.uid == uid() && active() && changed().hasOnly(['status', 'completedAt'])
+            && resource.data.status in ['active', 'paused', 'completed']
+            && request.resource.data.status in ['active', 'paused', 'completed'])
+        || (staffOf(resource.data.courseId) && changed().hasOnly(['status']));
+      allow delete: if isAdmin();
+    }
+
+    match /progress/{pid} {
+      allow get: if signed() && (pid.split('_')[0] == uid() || isReviewer() || staffOf(resource.data.courseId));
+      allow list: if signed() && (resource.data.uid == uid() || isReviewer() || staffOf(resource.data.courseId));
+      allow create, update: if signed() && request.resource.data.uid == uid()
+        && pid == uid() + '_' + request.resource.data.courseId;
+    }
+
+    // ---------- الاختبارات ----------
+    match /attempts/{aid} {
+      allow get: if signed() && (aid.split('_')[0] == uid() || isReviewer() || staffOf(resource.data.courseId));
+      allow list: if signed() && (resource.data.uid == uid() || isReviewer() || staffOf(resource.data.courseId));
+
+      function quizNew() { return get(p('courses/' + request.resource.data.courseId + '/quizzes/' + request.resource.data.quizId)).data; }
+      allow create: if active()
+        && request.resource.data.uid == uid()
+        && aid == uid() + '_' + request.resource.data.quizId + '_' + string(request.resource.data.n)
+        && request.resource.data.status == 'progress'
+        && !request.resource.data.keys().hasAny(['correct', 'manualScore'])
+        && (enrolled(request.resource.data.courseId) || quizNew().get('entry', false) == true)
+        && (quizNew().get('maxAttempts', 0) == 0 || request.resource.data.n <= quizNew().maxAttempts)
+        && (request.resource.data.n == 1 || exists(p('attempts/' + uid() + '_' + request.resource.data.quizId + '_' + string(request.resource.data.n - 1))))
+        && request.resource.data.autoTotal == quizNew().autoCount
+        && request.resource.data.manualTotal == quizNew().questions.size() - quizNew().autoCount
+        && request.resource.data.startedAt > now() - 600000 && request.resource.data.startedAt < now() + 600000
+        && (quizNew().get('opensAt', 0) == 0 || now() >= quizNew().opensAt)
+        && (quizNew().get('closesAt', 0) == 0 || now() <= quizNew().closesAt);
+
+      function quizOld() { return get(p('courses/' + resource.data.courseId + '/quizzes/' + resource.data.quizId)).data; }
+      // ١) التسليم: مرة واحدة وضمن الوقت
+      function submitting() {
+        return resource.data.status == 'progress'
+          && changed().hasOnly(['answers', 'manual', 'status', 'submittedAt'])
+          && (request.resource.data.status == 'submitted' || (request.resource.data.status == 'graded' && resource.data.manualTotal == 0))
+          && request.resource.data.answers.size() == resource.data.autoTotal
+          && request.resource.data.manual.size() == resource.data.manualTotal
+          && (quizOld().get('timeLimit', 0) == 0 || now() <= resource.data.startedAt + quizOld().timeLimit * 60000 + 120000);
+      }
+      // ٢) التصحيح الآلي: لا يُقبل إلا العدد المطابق للمفتاح
+      function autoGrading() {
+        return resource.data.status != 'progress'
+          && !resource.data.keys().hasAny(['correct'])
+          && changed().hasOnly(['correct'])
+          && request.resource.data.correct == resource.data.answers.diff(
+               get(p('courses/' + resource.data.courseId + '/keys/' + resource.data.quizId)).data.key).unchangedKeys().size();
+      }
+      allow update: if (signed() && resource.data.uid == uid() && active() && (submitting() || autoGrading()))
+        || (canGrade(resource.data.courseId) && changed().hasOnly(['manualScore', 'correct', 'feedback', 'status', 'history']));
+      allow delete: if isAdmin();
+    }
+
+    match /objections/{id} {
+      allow read: if signed() && (resource.data.uid == uid() || isReviewer() || staffOf(resource.data.courseId));
+      allow create: if active() && request.resource.data.uid == uid() && request.resource.data.status == 'open'
+        && request.resource.data.attemptId.split('_')[0] == uid();
+      allow update: if canGrade(resource.data.courseId) && changed().hasOnly(['status', 'decision', 'decidedBy', 'decidedAt']);
+    }
+
+    // ---------- الواجبات والمشروعات والفرق ----------
+    match /submissions/{sid} {
+      allow read: if signed() && (uid() in resource.data.members || isReviewer() || staffOf(resource.data.courseId));
+
+      function taskNew() { return get(p('courses/' + request.resource.data.courseId + '/tasks/' + request.resource.data.taskId)).data; }
+      function validOwner() {
+        return taskNew().get('group', false) == true
+          ? uid() in request.resource.data.members
+            && request.resource.data.members == get(p('teams/' + sid.split('_')[1])).data.members
+            && get(p('teams/' + sid.split('_')[1])).data.taskId == request.resource.data.taskId
+          : request.resource.data.members == [uid()] && sid == request.resource.data.taskId + '_' + uid();
+      }
+      allow create: if active() && request.resource.data.uid == uid()
+        && sid.split('_')[0] == request.resource.data.taskId
+        && enrolled(request.resource.data.courseId)
+        && request.resource.data.state in ['in_progress', 'submitted']
+        && !request.resource.data.keys().hasAny(['score', 'feedback'])
+        && validOwner();
+
+      function taskOld() { return get(p('courses/' + resource.data.courseId + '/tasks/' + resource.data.taskId)).data; }
+      function studentEdit() {
+        return uid() in resource.data.members && active()
+          && changed().hasOnly(['text', 'files', 'stage', 'state', 'updatedAt', 'history', 'versions', 'submittedAt'])
+          && ((resource.data.state == 'in_progress' && request.resource.data.state in ['in_progress', 'submitted'])
+              || (resource.data.state == 'needs_changes' && request.resource.data.state in ['needs_changes', 'resubmitted'])
+              || (resource.data.state in ['submitted', 'resubmitted'] && taskOld().get('allowResubmit', false) == true
+                  && request.resource.data.state in ['in_progress', 'submitted', 'resubmitted']));
+      }
+      function reviewerEdit() {
+        return staffOf(resource.data.courseId) && active() && resource.data.state != 'in_progress'
+          && changed().hasOnly(['state', 'feedback', 'updatedAt', 'history'])
+          && request.resource.data.state in ['under_review', 'needs_changes'];
+      }
+      function graderEdit() {
+        return canGrade(resource.data.courseId) && resource.data.state != 'in_progress'
+          && changed().hasOnly(['state', 'score', 'feedback', 'updatedAt', 'history'])
+          && (request.resource.data.state in ['under_review', 'needs_changes', 'graded', 'cancelled']
+              || (request.resource.data.state == 'approved' && resource.data.state in ['graded', 'approved']));
+      }
+      allow update: if signed() && (studentEdit() || reviewerEdit() || graderEdit());
+      allow delete: if isAdmin();
+    }
+
+    match /teams/{id} {
+      allow read: if signed() && (uid() in resource.data.members || isReviewer() || staffOf(resource.data.courseId));
+      allow create: if canEdit(request.resource.data.courseId);
+      allow update: if signed() && ((uid() in resource.data.members && active() && changed().hasOnly(['todos', 'logs'])) || canEdit(resource.data.courseId));
+      allow delete: if canEdit(resource.data.courseId);
+    }
+
+    match /peerAssign/{id} {
+      allow read: if signed() && (resource.data.reviewer == uid() || staffOf(resource.data.courseId));
+      allow create, update: if canEdit(request.resource.data.courseId);
+      allow delete: if canEdit(resource.data.courseId);
+    }
+    match /peerReviews/{id} {
+      allow read: if signed() && (resource.data.revieweeUid == uid() || isReviewer() || staffOf(resource.data.courseId));
+      allow create: if active()
+        && get(p('peerAssign/' + id)).data.reviewer == uid()
+        && get(p('peerAssign/' + id)).data.reviewee == request.resource.data.revieweeUid
+        && get(p('peerAssign/' + id)).data.courseId == request.resource.data.courseId;
+      allow delete: if signed() && (isModerator() || staffOf(resource.data.courseId));
+    }
+
+    // ---------- المهارات والشهادات ----------
+    match /userSkills/{id} {
+      allow read: if (resource != null && resource.data.public == true)
+        || (signed() && (id.split('_')[0] == uid() || (resource != null && resource.data.uid == uid()) || has(['admin', 'supervisor', 'instructor', 'assistant'])));
+
+      function selfWrite() {
+        return uid() == request.resource.data.uid && active()
+          && id == uid() + '_' + request.resource.data.skillId
+          && request.resource.data.source == 'self'
+          && request.resource.data.level in [1, 2];
+      }
+      function verifiedWrite() {
+        return request.resource.data.source == 'verified'
+          && request.resource.data.uid != uid()
+          && id == request.resource.data.uid + '_' + request.resource.data.skillId
+          && request.resource.data.level in [1, 2, 3, 4, 5]
+          && (request.resource.data.level < 4 || request.resource.data.evidence.size() > 0)
+          && (isAdmin() || (canGrade(request.resource.data.courseId)
+              && exists(enrollPath(request.resource.data.uid, request.resource.data.courseId))));
+      }
+      allow create: if signed() && (selfWrite() || verifiedWrite());
+      allow update: if signed() && (
+        (resource.data.uid == uid() && changed().hasOnly(['public']))
+        || (resource.data.source == 'self' && selfWrite())
+        || verifiedWrite());
+      allow delete: if signed() && ((resource.data.uid == uid() && resource.data.source == 'self') || isAdmin());
+    }
+
+    match /certificates/{code} {
+      allow get: if true;
+      allow list: if resource.data.public == true || (signed() && (resource.data.uid == uid() || isReviewer()));
+      allow create: if isAdmin() || (
+        request.resource.data.courseId != ''
+        && canGrade(request.resource.data.courseId)
+        && request.resource.data.issuedBy == uid()
+        && request.resource.data.uid != uid()
+        && request.resource.data.status == 'valid'
+        && request.resource.data.type != 'program'
+        && exists(enrollPath(request.resource.data.uid, request.resource.data.courseId)));
+      allow update: if isAdmin() || (signed() && resource.data.uid == uid()
+        && changed().hasOnly(['public', 'publicName'])
+        && request.resource.data.publicName in ['', get(p('certificates/' + code + '/private/holder')).data.name]);
+
+      match /private/holder {
+        allow read: if signed() && (resource.data.uid == uid() || isAdmin());
+        allow create: if signed() && (isAdmin() || getAfter(p('certificates/' + code)).data.issuedBy == uid())
+          && getAfter(p('certificates/' + code)).data.uid == request.resource.data.uid;
+      }
+    }
+
+    match /certRequests/{rid} {
+      allow get: if signed() && (rid.split('_')[0] == uid() || isAdmin() || canGrade(resource.data.courseId));
+      allow list: if signed() && (resource.data.uid == uid() || isReviewer() || staffOf(resource.data.courseId));
+      allow create: if active() && request.resource.data.uid == uid() && request.resource.data.status == 'pending'
+        && rid.split('_')[0] == uid();
+      allow update: if signed() && (isAdmin()
+        || (resource.data.uid == uid() && resource.data.status == 'rejected' && request.resource.data.uid == uid() && request.resource.data.status == 'pending')
+        || (resource.data.courseId != '' && canGrade(resource.data.courseId) && changed().hasOnly(['status', 'code'])));
+    }
+
+    // ---------- المحتوى العام ----------
+    match /categories/{id} { allow read: if true; allow write: if isContent(); }
+    match /skills/{id} { allow read: if true; allow write: if isContent(); }
+    match /sitePages/{id} { allow read: if true; allow write: if isContent(); }
+    match /helpArticles/{id} { allow read: if true; allow write: if isContent(); }
+    match /library/{id} { allow read: if true; allow write: if isContent(); }
+    match /programs/{id} {
+      allow read: if (resource != null && resource.data.published == true) || isContent();
+      allow write: if isContent();
+    }
+    match /instructorProfiles/{u} {
+      allow read: if true;
+      allow create: if uid() == u && active() && role() in ['instructor', 'admin']
+        && request.resource.data.verified == false;
+      allow update: if signed() && ((uid() == u && active() && !changed().hasAny(['verified', 'active'])) || isAdmin());
+    }
+    match /settings/{id} {
+      allow read: if id == 'global' || isModerator();
+      allow write: if isAdmin() || (id == 'moderation' && isModerator());
+    }
+
+    // ---------- الفعاليات ----------
+    match /events/{eid} {
+      function regPath() { return /databases/$(database)/documents/registrations/$(eid + '_' + uid()); }
+      allow read: if true;
+      allow create, delete: if isContent();
+      allow update: if isContent() || (active() && changed().hasOnly(['taken']) && (
+        (request.resource.data.taken == resource.data.taken + 1 && !exists(regPath()) && existsAfter(regPath())
+          && (resource.data.seats == 0 || request.resource.data.taken <= resource.data.seats))
+        || (request.resource.data.taken == resource.data.taken - 1 && exists(regPath()) && !existsAfter(regPath()))));
+      match /private/link {
+        allow read: if signed() && (exists(regPath()) || isContent());
+        allow write: if isContent();
+      }
+    }
+    match /registrations/{rid} {
+      allow get: if signed() && (rid.split('_')[1] == uid() || isContent());
+      allow list: if signed() && (resource.data.uid == uid() || isContent());
+      function ev(id) { return /databases/$(database)/documents/events/$(id); }
+      allow create: if active() && request.resource.data.uid == uid()
+        && rid == request.resource.data.eventId + '_' + uid()
+        && get(ev(request.resource.data.eventId)).data.get('status', 'open') != 'cancelled'
+        && get(ev(request.resource.data.eventId)).data.startAt > now()
+        && getAfter(ev(request.resource.data.eventId)).data.taken == get(ev(request.resource.data.eventId)).data.taken + 1;
+      allow update: if isContent();
+      allow delete: if isContent() || (signed() && resource.data.uid == uid()
+        && getAfter(ev(resource.data.eventId)).data.taken == get(ev(resource.data.eventId)).data.taken - 1);
+    }
+
+    // ---------- المجتمع ----------
+    function groupData(g) { return get(/databases/$(database)/documents/groups/$(g)).data; }
+    function canSeeGroup(g) { return g == '' || groupData(g).private == false || (signed() && uid() in groupData(g).members); }
+
+    match /posts/{id} {
+      allow read: if (resource.data.hidden == false && canSeeGroup(resource.data.groupId))
+        || (signed() && (resource.data.uid == uid() || isModerator()));
+      allow create: if active() && request.resource.data.uid == uid()
+        && request.resource.data.likes.size() == 0 && request.resource.data.hidden == false
+        && !request.resource.data.keys().hasAny(['pinned', 'acceptedReplyId'])
+        && request.resource.data.body.size() <= 20000
+        && (request.resource.data.groupId == '' || uid() in groupData(request.resource.data.groupId).members);
+      allow update: if active() && (
+        likeToggle()
+        || (resource.data.uid == uid() && changed().hasOnly(['title', 'body']))
+        || (changed().hasOnly(['acceptedReplyId']) && (resource.data.uid == uid() || role() in ['instructor', 'admin']))
+        || (isModerator() && changed().hasOnly(['hidden', 'pinned'])));
+      allow delete: if signed() && (resource.data.uid == uid() || isModerator());
+
+      match /replies/{rid} {
+        function post() { return get(/databases/$(database)/documents/posts/$(id)).data; }
+        allow read: if (post().hidden == false && canSeeGroup(post().groupId)) || isModerator();
+        allow create: if active() && request.resource.data.uid == uid()
+          && request.resource.data.likes.size() == 0 && request.resource.data.hidden == false
+          && request.resource.data.body.size() <= 10000
+          && canSeeGroup(post().groupId);
+        allow update: if active() && (likeToggle() || (isModerator() && changed().hasOnly(['hidden'])));
+        allow delete: if signed() && (resource.data.uid == uid() || isModerator());
+      }
+    }
+    match /reports/{id} {
+      allow create: if active() && request.resource.data.uid == uid() && request.resource.data.status == 'open';
+      allow read: if isModerator();
+      allow update: if isModerator() && changed().hasOnly(['status']);
+    }
+    match /groups/{g} {
+      allow read: if signed();
+      allow create: if active() && request.resource.data.ownerId == uid()
+        && request.resource.data.members == [uid()] && request.resource.data.mods == [uid()];
+      function addsOnlyMe(field) {
+        return request.resource.data[field].toSet().difference(resource.data[field].toSet()).hasOnly([uid()])
+          && resource.data[field].toSet().difference(request.resource.data[field].toSet()).size() == 0;
+      }
+      function removesOnlyMe(field) {
+        return resource.data[field].toSet().difference(request.resource.data[field].toSet()).hasOnly([uid()])
+          && request.resource.data[field].toSet().difference(resource.data[field].toSet()).size() == 0;
+      }
+      allow update: if active() && (
+        ((uid() in resource.data.mods || isAdmin()) && !changed().hasAny(['ownerId'])
+          && resource.data.ownerId in request.resource.data.members)
+        || (changed().hasOnly(['members', 'mods']) && removesOnlyMe('members') && removesOnlyMe('mods') && uid() != resource.data.ownerId)
+        || (resource.data.private == false && changed().hasOnly(['members', 'names']) && addsOnlyMe('members'))
+        || (resource.data.private == true && changed().hasOnly(['pending', 'names']) && addsOnlyMe('pending')));
+      allow delete: if signed() && (uid() in resource.data.mods || isAdmin());
+    }
+
+    // ---------- الرسائل ----------
+    function blockedBy(other) {
+      return exists(/databases/$(database)/documents/blocks/$(other))
+        && uid() in get(/databases/$(database)/documents/blocks/$(other)).data.list;
+    }
+    match /blocks/{u} { allow read, write: if signed() && uid() == u; }
+    match /conversations/{cid} {
+      allow get: if signed() && (resource == null || uid() in resource.data.members);
+      allow list: if signed() && uid() in resource.data.members;
+      function other(m) { return m[0] == uid() ? m[1] : m[0]; }
+      function accepts(o) {
+        return get(p('publicProfiles/' + get(p('users/' + o)).data.publicId)).data.allowMessages == true;
+      }
+      allow create: if active() && uid() in request.resource.data.members
+        && request.resource.data.members.size() >= 2 && request.resource.data.members.size() <= 20
+        && (request.resource.data.isGroup == true
+            || (request.resource.data.members.size() == 2
+                && cid == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+                && !blockedBy(other(request.resource.data.members))
+                && accepts(other(request.resource.data.members))));
+      allow update: if active() && uid() in resource.data.members && changed().hasOnly(['lastText', 'lastAt']);
+
+      match /messages/{mid} {
+        function conv() { return get(/databases/$(database)/documents/conversations/$(cid)).data; }
+        allow read: if signed() && uid() in conv().members;
+        allow create: if active() && uid() in conv().members && request.resource.data.uid == uid()
+          && request.resource.data.text.size() <= 4000
+          && (conv().isGroup == true || !blockedBy(other(conv().members)));
+      }
+    }
+
+    match /notifications/{id} {
+      allow read, delete: if signed() && resource.data.to == uid();
+      allow create: if active() && request.resource.data.from == uid() && request.resource.data.read == false
+        && request.resource.data.title.size() <= 200 && request.resource.data.link.size() <= 300;
+      allow update: if signed() && resource.data.to == uid() && changed().hasOnly(['read']);
+    }
+
+    // ---------- الدعم ----------
+    match /tickets/{tid} {
+      allow read: if signed() && (resource.data.uid == uid() || isSupport());
+      allow create: if signed() && request.resource.data.uid == uid() && request.resource.data.status == 'open';
+      allow update: if signed() && ((isSupport() && !changed().hasAny(['uid']))
+        || (resource.data.uid == uid() && changed().hasOnly(['status', 'rating'])
+            && (request.resource.data.status == resource.data.status || request.resource.data.status == 'closed')));
+      match /messages/{mid} {
+        function ticketOwner() { return get(/databases/$(database)/documents/tickets/$(tid)).data.uid; }
+        allow read: if signed() && (ticketOwner() == uid() || isSupport());
+        allow create: if signed() && request.resource.data.uid == uid() && (ticketOwner() == uid() || isSupport());
+      }
+    }
+
+    // ---------- الفرص والمؤسسات ----------
+    match /opportunities/{id} {
+      allow read: if true;
+      allow create: if active() && role() in ['org', 'admin', 'content'] && request.resource.data.ownerId == uid();
+      allow update: if signed() && ((resource.data.ownerId == uid() && active() && !changed().hasAny(['ownerId'])) || isContent());
+      allow delete: if signed() && (resource.data.ownerId == uid() || isContent());
+    }
+    match /applications/{aid} {
+      allow get: if signed() && (aid.split('_')[1] == uid() || resource.data.ownerId == uid() || isContent());
+      allow list: if signed() && (resource.data.uid == uid() || resource.data.ownerId == uid() || isContent());
+      function opp() { return get(/databases/$(database)/documents/opportunities/$(request.resource.data.oppId)).data; }
+      function validApply() {
+        return request.resource.data.uid == uid() && aid == request.resource.data.oppId + '_' + uid()
+          && request.resource.data.consent == true && request.resource.data.status == 'submitted'
+          && request.resource.data.ownerId == opp().ownerId && opp().status == 'open';
+      }
+      allow create: if active() && validApply();
+      allow update: if signed() && (
+        (resource.data.uid == uid() && resource.data.status == 'withdrawn' && validApply())
+        || (resource.data.uid == uid() && resource.data.status == 'submitted' && changed().hasOnly(['status']) && request.resource.data.status == 'withdrawn')
+        || ((resource.data.ownerId == uid() || isContent()) && resource.data.status != 'withdrawn' && changed().hasOnly(['status', 'reply'])));
+    }
+    match /orgMembers/{mid} {
+      allow read: if signed() && (resource.data.orgId == uid() || resource.data.uid == uid() || isAdmin());
+      allow create: if active() && role() in ['org', 'admin'] && request.resource.data.orgId == uid()
+        && mid == uid() + '_' + request.resource.data.uid && request.resource.data.status == 'invited';
+      allow update: if signed() && (
+        (resource.data.uid == uid() && changed().hasOnly(['status']) && request.resource.data.status in ['accepted', 'left']
+          && resource.data.status in ['invited', 'accepted'])
+        || (resource.data.orgId == uid() && request.resource.data.orgId == uid() && request.resource.data.status == 'invited'));
+      allow delete: if signed() && (resource.data.orgId == uid() || isAdmin());
+    }
+
+    // ---------- المدفوعات (تحصيل يدوي) ----------
+    match /plans/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /coupons/{code} {
+      allow get: if signed();
+      allow list, write: if isAdmin();
+    }
+    match /orders/{id} {
+      allow read: if signed() && (resource.data.uid == uid() || isAdmin());
+      allow create: if active() && request.resource.data.uid == uid() && request.resource.data.status == 'pending';
+      allow update: if isAdmin() || (signed() && resource.data.uid == uid() && changed().hasOnly(['status'])
+        && resource.data.status in ['paid', 'rejected'] && request.resource.data.status in ['refund_requested', 'disputed']);
+    }
+    match /subscriptions/{id} {
+      allow read: if signed() && (resource.data.uid == uid() || isAdmin());
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signed() && resource.data.uid == uid() && changed().hasOnly(['status']) && request.resource.data.status == 'cancelled');
+    }
+
+    // ---------- الملف المهني والتدقيق ----------
+    match /portfolio/{id} {
+      allow read: if (resource != null && resource.data.visible == true) || (signed() && (resource.data.uid == uid() || isAdmin()));
+      allow create: if active() && request.resource.data.uid == uid();
+      allow update: if signed() && ((resource.data.uid == uid() && request.resource.data.uid == uid()) || isAdmin());
+      allow delete: if signed() && (resource.data.uid == uid() || isAdmin());
+    }
+    match /auditLog/{id} {
+      allow create: if active() && role() in ['admin', 'supervisor', 'content', 'support', 'instructor', 'assistant']
+        && request.resource.data.actor == uid();
+      allow read: if isReviewer();
+      // لا تعديل ولا حذف
+    }
+  }
+}
