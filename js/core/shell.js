@@ -95,6 +95,9 @@ export function paint(path = navState.path, opts = navState.opts) {
   clear(bottom, bot.map(([p, i, l]) => h('a', { href: '#/' + p, 'aria-label': l, 'aria-current': current().path === p ? 'page' : null }, icon(i, 24))));
   clear(banner, state.user && state.user.emailVerified === false && h('div', { class: 'banner-slim' }, 'بريدك غير مُؤكَّد بعد.',
     h('button', { class: 'linklike', onclick: () => resendVerification().then(() => toast('أرسلنا رابط التأكيد إلى بريدك')).catch((e) => toast(errMsg(e), 'err')) }, 'أعد إرسال الرابط')),
-  state.profile && state.profile.status !== 'active' && h('div', { class: 'note err' }, 'حسابك موقوف أو مغلق. تواصل مع الدعم.'));
+  state.profile && state.profile.status !== 'active' && h('div', { class: 'banner-slim' },
+    ['suspended', 'closed'].includes(state.profile.status) ? 'حسابك موقوف أو مغلق. تواصل مع الدعم.' : 'تعذر استكمال بيانات حسابك. انشر أحدث قواعد الأمان ثم حدّث الصفحة.',
+    h('span', { dir: 'ltr' }, state.user?.email || ''),
+    h('button', { type: 'button', class: 'linklike', onclick: logout }, 'تسجيل الخروج')));
   paintBadge();
 }
