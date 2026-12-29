@@ -145,6 +145,19 @@ const errors = [];
     await login('teach@t.test'); await visit(teacher);
     await login('admin@t.test'); await visit(admin); await go('admin'); await shot('13-admin');
   });
+  await step('incomplete account record', async () => {
+    await logout();
+    await db(async () => {
+      const m = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const [path, v] = [...window.__db].find(([k, v]) => k.startsWith('users/') && v.email === 'student@t.test');
+      await m.setDoc(m.doc(null, path), { name: v.name, email: v.email, role: 'student' });
+      (await import('./js/core/db.js')).invalidate();
+    });
+    await login('student@t.test');
+    const u = (await rows('users')).find((x) => x.email === 'student@t.test');
+    expect(u.status === 'active' && !!u.publicId && u.role === 'student', 'record without status is completed on sign in');
+    expect(!(await page.locator('body').innerText()).includes('حسابك موقوف'), 'no suspended banner after repair');
+  });
   await step('mobile', async () => {
     await page.setViewportSize({ width: 390, height: 844 }); await login('student@t.test');
     for (const [r, n] of [['', 'm1-home'], ['app', 'm2-app'], ['course/' + cid, 'm3-course'], ['learn/' + cid, 'm4-lesson'], ['hub/' + cid, 'm5-hub'], ['app/analytics', 'm6-analytics']]) {
