@@ -50,7 +50,14 @@ service cloud.firestore {
         && getAfter(p('identities/' + request.resource.data.publicId)).data.uid == u;
       allow update: if signed() && (
         (uid() == u && active() && changed().hasOnly(['name', 'phone', 'timezone', 'onboarding', 'onboardingDone', 'notifyPrefs']))
-        || (isAdmin() && (uid() != u || !changed().hasAny(['role', 'status']))));
+        || (isAdmin() && (uid() != u || !changed().hasAny(['role', 'status'])))
+        // استكمال سجل ناقص مرة واحدة: لا يغيّر دوراً صحيحاً ولا يرفع إيقافاً
+        || (uid() == u && !('publicId' in resource.data)
+          && changed().hasOnly(['name', 'email', 'role', 'status', 'publicId', 'createdAt', 'onboardingDone', 'termsAcceptedAt'])
+          && request.resource.data.role == (resource.data.get('role', '') in ['student', 'instructor', 'assistant', 'supervisor', 'content', 'support', 'admin', 'org'] ? resource.data.role : 'student')
+          && request.resource.data.status == (resource.data.get('status', '') in ['suspended', 'closed'] ? resource.data.status : 'active')
+          && request.resource.data.email == request.auth.token.email
+          && getAfter(p('identities/' + request.resource.data.publicId)).data.uid == u));
       // البيانات الخاصة: ملاحظات، مفضلة، خطة، تقويم، مكتبة
       match /{col}/{docId} { allow read, write: if signed() && uid() == u; }
     }
