@@ -20,16 +20,34 @@ let pendingSignup = null;
 
 export async function ensureProfile(user, extra = {}) {
   const existing = await db.get(`users/${user.uid}`);
-  if (existing) return existing;
+  if (existing?.publicId) return existing;
+  if (existing) {
+    try { return await repairProfile(user, existing); } catch (e) { console.error('تعذر استكمال الحساب (هل نُشرت قواعد الأمان الأخيرة؟)', e); return existing; }
+  }
   const publicId = randomId(12);
   const name = extra.name || user.displayName || user.email.split('@')[0];
   const profile = { name, email: user.email, role: 'student', status: 'active', publicId, createdAt: db.now(), onboardingDone: false, ...(extra.requestedRole ? { requestedRole: extra.requestedRole } : {}), termsAcceptedAt: extra.termsAcceptedAt || db.now() };
-  await db.batch([
-    ['set', `users/${user.uid}`, profile],
-    ['set', `identities/${publicId}`, { uid: user.uid, createdAt: db.now(), status: 'active' }],
-    ['set', `publicProfiles/${publicId}`, { uid: user.uid, name, photo: user.photoURL || '', bio: '', headline: '', specialties: [], links: [], visible: true, searchable: false, allowMessages: true, show: { bio: true, skills: true, certificates: true, portfolio: true, courses: false, achievements: true, links: true } }],
-  ]);
+  await db.batch([['set', `users/${user.uid}`, profile], ...identityOps(user, publicId, name)]);
   return { id: user.uid, ...profile };
+}
+
+const identityOps = (user, publicId, name) => [
+  ['set', `identities/${publicId}`, { uid: user.uid, createdAt: db.now(), status: 'active' }],
+  ['set', `publicProfiles/${publicId}`, { uid: user.uid, name, photo: user.photoURL || '', bio: '', headline: '', specialties: [], links: [], visible: true, searchable: false, allowMessages: true, show: { bio: true, skills: true, certificates: true, portfolio: true, courses: false, achievements: true, links: true } }],
+];
+
+/** سجل ناقص (من موقع سابق أو أُنشئ يدوياً): يُستكمل دون تغيير الدور الصحيح أو رفع الإيقاف */
+async function repairProfile(user, old) {
+  const publicId = randomId(12);
+  const name = old.name || user.displayName || user.email.split('@')[0];
+  const fix = {
+    name, email: user.email, publicId,
+    role: Object.hasOwn(ROLES, old.role || '') ? old.role : 'student',
+    status: ['suspended', 'closed'].includes(old.status) ? old.status : 'active',
+    createdAt: old.createdAt || db.now(), onboardingDone: old.onboardingDone || false, termsAcceptedAt: old.termsAcceptedAt || db.now(),
+  };
+  await db.batch([['update', `users/${user.uid}`, fix], ...identityOps(user, publicId, name)]);
+  return { ...old, ...fix, id: user.uid };
 }
 
 export function startSession() {
